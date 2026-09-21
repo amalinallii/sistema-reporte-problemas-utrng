@@ -1,0 +1,70 @@
+# ======== .NET build artifacts ========
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Ww][Ii][Nn]32/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]inaries/
+
+# ======== User-specific / generated files ========
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# ======== .NET tooling ========
+*.userprefs
+*.cache
+*.identitycache
+*_i.c
+*_p.c
+*.nupkg
+*.snupkg
+.nuget/
+packages/
+*.nupkg.metadata
+*.cache
+
+# Test / coverage
+*.coverage
+*.coveragexml
+*.htmlcov
+cov-int/
+*/TestResults/
+*.trx
+
+# Publish / output
+publish/
+artifacts/
+**/PublishProfiles/
+
+# Rider / Visual Studio
+.vs/
+.vscode/
+.idea/
+*.VisualState.xml
+TestResult.xml
+nunit-*.xml
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# ======== Configuration with secrets - IGNORED ========
+**/appsettings.json
+**/appsettings.*.json
+
+# ======== Environment / logs / temp ========
+*.log
+*.tmp
+*.temp
+
+# ======== PWA service worker (generated at build time) ========
+web/MyApp/wwwroot/service-worker.js
+web/MyApp/wwwroot/service-worker.published.js
