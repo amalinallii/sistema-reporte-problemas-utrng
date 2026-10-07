@@ -1,7 +1,7 @@
-﻿using Domain.Enums;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using Domain.Enums;
 
 namespace Domain.Entities;
 
@@ -15,4 +15,6 @@ public class Location
     public string? Description { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }
+
+    public ICollection<Report> Reports { get; set; } = new List<Report>();
 }
