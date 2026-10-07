@@ -1,0 +1,45 @@
+@namespace MyApp.Components.UI
+@*
+    Barra de acciones al pie de un bloque. La ranura principal se estira y
+    las demas quedan a su tamano, asi que el reparto del ancho es del
+    componente y no de quien lo arma.
+
+    Solo define el reparto: que boton haya en cada ranura, con que texto y
+    que accion, lo pone quien la usa.
+*@
+<div class="ui-action-bar">
+    @if (Primary is not null)
+    {
+        <div class="ui-action-bar__primary">
+            @Primary
+        </div>
+    }
+
+    @if (ChildContent is not null)
+    {
+        <div class="ui-action-bar__extra">
+            @ChildContent
+        </div>
+    }
+
+    @if (Secondary is not null)
+    {
+        <div class="ui-action-bar__secondary">
+            @Secondary
+        </div>
+    }
+</div>
+
+@code {
+    /// <summary>Accion principal. Ocupa el espacio que sobra.</summary>
+    [Parameter]
+    public RenderFragment? Primary { get; set; }
+
+    /// <summary>Acciones secundarias. A la derecha, con ancho propio.</summary>
+    [Parameter]
+    public RenderFragment? Secondary { get; set; }
+
+    /// <summary>Contenido adicional, entre la principal y las secundarias.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

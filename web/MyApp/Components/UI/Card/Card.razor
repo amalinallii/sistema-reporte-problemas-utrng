@@ -1,0 +1,46 @@
+@namespace MyApp.Components.UI
+@*
+    Superficie base del sistema visual. Header y Footer son opcionales y
+    dibujan su propio separador; el padding vive en la tarjeta, no en las
+    paginas que la usan.
+*@
+<div class="@CssClass">
+    @if (Header is not null)
+    {
+        <div class="ui-card__header">
+            @Header
+        </div>
+    }
+    <div class="ui-card__body">
+        @ChildContent
+    </div>
+    @if (Footer is not null)
+    {
+        <div class="ui-card__footer">
+            @Footer
+        </div>
+    }
+</div>
+
+@code {
+    /// <summary>Contenido de la cabecera.</summary>
+    [Parameter]
+    public RenderFragment? Header { get; set; }
+
+    /// <summary>Contenido del pie.</summary>
+    [Parameter]
+    public RenderFragment? Footer { get; set; }
+
+    /// <summary>Contenido principal.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>
+    /// Quita el padding de la tarjeta. Util cuando el contenido ya trae el
+    /// suyo, por ejemplo una galeria de imagenes a sangre.
+    /// </summary>
+    [Parameter]
+    public bool Flush { get; set; }
+
+    private string CssClass => Flush ? "ui-card ui-card--flush" : "ui-card";
+}

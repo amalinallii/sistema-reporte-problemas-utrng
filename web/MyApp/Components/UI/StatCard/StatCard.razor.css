@@ -1,0 +1,83 @@
+/*
+ * Metrica. La cifra manda y el label la acompaña, al reves que en la guia,
+ * porque el valor grande es lo que se escanea de un vistazo.
+ */
+
+.ui-stat-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 16px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.ui-stat-card__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    margin-bottom: 6px;
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-alt);
+    color: var(--color-primary);
+}
+
+.ui-stat-card__value {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--color-primary);
+}
+
+.ui-stat-card__label {
+    font-size: 12px;
+    color: var(--color-text-secondary);
+}
+
+/* --- Variantes --- */
+
+.ui-stat-card--primary .ui-stat-card__icon {
+    background: var(--color-info-soft);
+    color: var(--color-secondary);
+}
+
+.ui-stat-card--success .ui-stat-card__icon {
+    background: var(--color-success-soft);
+    color: var(--color-success-text);
+}
+
+.ui-stat-card--warning .ui-stat-card__icon {
+    background: var(--color-warning-soft);
+    color: var(--color-warning-text);
+}
+
+.ui-stat-card--danger .ui-stat-card__icon {
+    background: var(--color-danger-soft);
+    color: var(--color-danger-text);
+}
+
+.ui-stat-card--info .ui-stat-card__icon {
+    background: var(--color-info-soft);
+    color: var(--color-info-text);
+}
+
+.ui-stat-card--success .ui-stat-card__value {
+    color: var(--color-success-text);
+}
+
+.ui-stat-card--warning .ui-stat-card__value {
+    color: var(--color-warning-text);
+}
+
+.ui-stat-card--danger .ui-stat-card__value {
+    color: var(--color-danger-text);
+}
+
+.ui-stat-card--info .ui-stat-card__value {
+    color: var(--color-info-text);
+}

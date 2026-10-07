@@ -1,0 +1,49 @@
+/*
+ * Barra de acciones. La accion principal crece con ::deep porque el boton que
+ * se le pasa es otro componente: sin esto el reparto del ancho quedaria a
+ * cargo de cada pagina.
+ */
+
+.ui-action-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 24px;
+}
+
+.ui-action-bar__primary {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.ui-action-bar__primary ::deep .ui-button {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.ui-action-bar__secondary,
+.ui-action-bar__extra {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Iconos solos: el ancho lo marca el contenido, con un minimo pulsable. */
+.ui-action-bar__secondary ::deep .ui-button {
+    min-width: 48px;
+    padding-right: 12px;
+    padding-left: 12px;
+}
+
+/* En movil la principal ocupa su propia linea y las secundarias bajan. */
+@media (max-width: 480px) {
+    .ui-action-bar {
+        flex-wrap: wrap;
+    }
+
+    .ui-action-bar__primary {
+        flex: 1 0 100%;
+    }
+}

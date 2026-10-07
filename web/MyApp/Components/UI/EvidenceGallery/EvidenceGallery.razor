@@ -1,0 +1,36 @@
+@namespace MyApp.Components.UI
+@*
+    Rejilla de evidencias. Las imagenes llegan como referencia: el componente
+    no hace peticiones ni decide de donde vienen.
+*@
+<ul class="ui-evidence-gallery">
+    @foreach (var item in Items)
+    {
+        <li class="ui-evidence-gallery__item">
+            <figure class="ui-evidence-tile">
+                <img class="ui-evidence-tile__image"
+                     src="@item.Src"
+                     alt="@item.Alt"
+                     loading="lazy" />
+
+                @if (item.Icon is UiIcon icon)
+                {
+                    <span class="ui-evidence-tile__icon">
+                        <Icon Name="icon" Size="14" />
+                    </span>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(item.Caption))
+                {
+                    <figcaption class="ui-evidence-tile__caption">@item.Caption</figcaption>
+                }
+            </figure>
+        </li>
+    }
+</ul>
+
+@code {
+    /// <summary>Evidencias a mostrar.</summary>
+    [Parameter]
+    public IReadOnlyList<EvidenceItem> Items { get; set; } = [];
+}

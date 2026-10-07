@@ -1,0 +1,75 @@
+/*
+ * Boton del UI Kit. El alto minimo de 44 px es el area tactil comoda en
+ * movil: por debajo de eso el boton se vuelve dificil de acertar.
+ */
+
+.ui-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    max-width: 100%;
+    padding: 12px 24px;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.ui-button:disabled {
+    cursor: not-allowed;
+    opacity: .55;
+}
+
+/* El texto puede partirse en lugar de empujar el contenedor a un scroll horizontal. */
+.ui-button__label {
+    min-width: 0;
+}
+
+/* --- Primary --- */
+
+.ui-button--primary {
+    color: var(--color-surface);
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    font-weight: 600;
+}
+
+.ui-button--primary:hover:not(:disabled) {
+    color: var(--color-surface);
+    background: var(--color-primary-dark);
+    border-color: var(--color-primary-dark);
+}
+
+/* --- Secondary --- */
+
+.ui-button--secondary {
+    color: var(--color-primary);
+    background: var(--color-surface);
+    border-color: var(--color-border-strong);
+    font-weight: 500;
+}
+
+.ui-button--secondary:hover:not(:disabled) {
+    background: var(--color-surface-alt);
+}
+
+/* --- Ghost --- */
+
+.ui-button--ghost {
+    color: var(--color-secondary);
+    background: transparent;
+    border-color: transparent;
+    font-weight: 500;
+}
+
+.ui-button--ghost:hover:not(:disabled) {
+    background: var(--color-surface-alt);
+}

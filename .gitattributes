@@ -1,0 +1,22 @@
+# Normaliza los saltos de linea en el repositorio para que el working tree
+# no dependa de core.autocrlf de cada maquina. Sin esto, .editorconfig pedia LF
+# mientras Git entregaba CRLF en Windows y cada commit aparecia con ruido.
+* text=auto eol=lf
+
+# Estos archivos se mantienen en CRLF por convencion de las herramientas.
+*.sln text eol=crlf
+*.slnx text eol=crlf
+
+# Binarios: Git no debe intentar normalizarlos.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary
+
+# Lockfiles de NuGet: se versionan enteros y sin diff legible.
+*.lock.json -diff linguist-generated

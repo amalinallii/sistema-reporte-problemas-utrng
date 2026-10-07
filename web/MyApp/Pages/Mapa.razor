@@ -1,0 +1,47 @@
+@page "/mapa"
+@implements IAsyncDisposable
+@inject GoogleMapsService Maps
+
+<PageTitle>Mapa</PageTitle>
+
+<h1>Mapa</h1>
+
+@if (errorMessage is not null)
+{
+    <p class="error-message">@errorMessage</p>
+}
+
+<div id="@ContainerId" class="map-canvas"></div>
+
+@code {
+    private const string ContainerId = "mapa-principal";
+    private const double Latitude = 19.4326;
+    private const double Longitude = -99.1332;
+    private const int Zoom = 14;
+
+    private string? errorMessage;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        try
+        {
+            await Maps.InitAsync(ContainerId, Latitude, Longitude, Zoom);
+        }
+        catch (Exception exception)
+        {
+            errorMessage = $"No se pudo cargar el mapa: {exception.Message}";
+        }
+
+        StateHasChanged();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await Maps.DisposeMapAsync(ContainerId);
+    }
+}

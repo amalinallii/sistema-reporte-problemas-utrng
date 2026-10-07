@@ -1,0 +1,50 @@
+/*
+ * Titulo de seccion. En pantallas estrechas las acciones bajan a una segunda
+ * linea en vez de empujar el titulo fuera de la vista.
+ */
+
+.ui-section-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+}
+
+.ui-section-header__group {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+}
+
+.ui-section-header__icon {
+    display: flex;
+    flex: none;
+    color: var(--color-secondary);
+}
+
+.ui-section-header__title {
+    min-width: 0;
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--color-primary);
+}
+
+.ui-section-header__count {
+    flex: none;
+    padding: 4px 8px;
+    border-radius: var(--radius);
+    background: var(--color-surface-alt);
+    color: var(--color-primary);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.ui-section-header__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}

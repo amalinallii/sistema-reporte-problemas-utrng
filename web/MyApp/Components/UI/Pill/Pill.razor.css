@@ -1,0 +1,43 @@
+/*
+ * Chip de filtro. Altura de 32 px para que siga siendo pulsable en movil
+ * sin ocupar el ancho de una barra.
+ */
+
+.ui-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    max-width: 100%;
+    padding: 4px 12px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.3;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.ui-pill:disabled {
+    cursor: not-allowed;
+    opacity: .55;
+}
+
+.ui-pill--active {
+    color: var(--color-surface);
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    font-weight: 600;
+}
+
+.ui-pill:not(.ui-pill--active) {
+    color: var(--color-text-secondary);
+    background: var(--color-surface-alt);
+    font-weight: 500;
+}
+
+.ui-pill:not(.ui-pill--active):hover:not(:disabled) {
+    color: var(--color-primary);
+    border-color: var(--color-secondary);
+}

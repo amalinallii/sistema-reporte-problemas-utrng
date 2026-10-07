@@ -1,0 +1,135 @@
+@namespace MyApp.Components.UI
+@inherits InputBase<string>
+@*
+    Campo de texto. Hereda de InputBase<string>, el mismo mecanismo que
+    usan los Input* de Blazor, asi que funciona igual dentro de un EditForm
+    (con ValueExpression y DataAnnotations) y tambien suelto, sin formulario.
+
+    El valor sube en cada tecla (@bind:event="oninput", no @onchange). El
+    campo solo se marca como tocado al perder el foco, para no mostrar el
+    error de validacion mientras el usuario todavia esta escribiendo.
+*@
+
+<div class="ui-input">
+    @if (!string.IsNullOrWhiteSpace(Label))
+    {
+        <label class="ui-input__label" for="@FieldId">@Label</label>
+    }
+
+    <div class="ui-input__field">
+        @if (Icon is UiIcon icon)
+        {
+            <span class="ui-input__icon">
+                <Icon Name="icon" Size="18" />
+            </span>
+        }
+        <input id="@FieldId"
+               class="ui-input__control"
+               type="@Type"
+               placeholder="@Placeholder"
+               disabled="@Disabled"
+               required="@Required"
+               aria-invalid="@AriaInvalid"
+               aria-describedby="@DescribedBy"
+               @bind="CurrentValue"
+               @bind:event="oninput"
+               @onblur="OnBlur"
+               @attributes="AdditionalAttributes" />
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Hint))
+    {
+        <span class="ui-input__hint" id="@($"{FieldId}-hint")">@Hint</span>
+    }
+    @if (ErrorText is not null)
+    {
+        <span class="ui-input__error" id="@($"{FieldId}-error")">@ErrorText</span>
+    }
+</div>
+
+@code {
+    /// <summary>Etiqueta visible. Sin ella el campo no tiene nombre accesible.</summary>
+    [Parameter]
+    public string? Label { get; set; }
+
+    /// <summary>Texto de ayuda bajo el campo.</summary>
+    [Parameter]
+    public string? Hint { get; set; }
+
+    /// <summary>Texto de ejemplo cuando el campo esta vacio.</summary>
+    [Parameter]
+    public string? Placeholder { get; set; }
+
+    /// <summary>Tipo del input: text, email, tel, password, number...</summary>
+    [Parameter]
+    public string Type { get; set; } = "text";
+
+    /// <summary>Deshabilita el campo.</summary>
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    /// <summary>Marca el campo como obligatorio en el HTML.</summary>
+    [Parameter]
+    public bool Required { get; set; }
+
+    /// <summary>Icono opcional dentro del campo, antes del texto.</summary>
+    [Parameter]
+    public UiIcon? Icon { get; set; }
+
+    /// <summary>
+    /// Identificador del input. Si no se indica se genera uno, para que el
+    /// <c>label</c> siempre quede asociado.
+    /// </summary>
+    [Parameter]
+    public string? Id { get; set; }
+
+    private string FieldId { get; set; } = string.Empty;
+
+    /// <summary>Primer mensaje de validacion del EditContext, si el campo esta en un formulario.</summary>
+    private string? ErrorText =>
+        IsInsideForm ? EditContext.GetValidationMessages(FieldIdentifier).FirstOrDefault() : null;
+
+    private bool IsInsideForm => EditContext is not null && ValueExpression is not null;
+
+    private string? AriaInvalid => ErrorText is null ? null : "true";
+
+    private string? DescribedBy
+    {
+        get
+        {
+            if (Hint is null && ErrorText is null)
+            {
+                return null;
+            }
+
+            return Hint is null
+                ? $"{FieldId}-error"
+                : ErrorText is null
+                    ? $"{FieldId}-hint"
+                    : $"{FieldId}-hint {FieldId}-error";
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        FieldId = Id ?? $"ui-input-{Guid.NewGuid():N}";
+    }
+
+    protected override bool TryParseValueFromString(
+        string? value,
+        [MaybeNullWhen(false)] out string result,
+        [NotNullWhen(false)] out string? validationErrorMessage)
+    {
+        result = value ?? string.Empty;
+        validationErrorMessage = null;
+        return true;
+    }
+
+    private void OnBlur()
+    {
+        if (IsInsideForm)
+        {
+            EditContext.NotifyFieldChanged(FieldIdentifier);
+        }
+    }
+}

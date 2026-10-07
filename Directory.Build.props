@@ -1,0 +1,20 @@
+<Project>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!--
+      El analisis de estilo corre en build para que VS, VS Code y Rider muestren
+      los mismos avisos. No se convierte en error globalmente: eso rompia el
+      build por cosas que no dependen del codigo que se esta tocando.
+      TreatWarningsAsErrors se activa solo en web/MyApp, que es donde esta el
+      codigo nuevo del equipo.
+    -->
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <NuGetAudit>true</NuGetAudit>
+    <WarningsNotAsErrors>NU1900;NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
+  </PropertyGroup>
+
+</Project>

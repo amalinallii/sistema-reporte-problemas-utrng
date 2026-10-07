@@ -1,0 +1,10 @@
+/*
+ * El svg ya trae en el marcado el trazo de 2 px, los remates redondeados y
+ * `currentColor` como color, asi que hereda el del texto que lo rodea. Aqui
+ * solo se corrige su comportamiento en flexbox, donde sin esto se estira.
+ */
+.ui-icon {
+    display: inline-block;
+    flex: none;
+    vertical-align: middle;
+}

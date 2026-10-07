@@ -59,12 +59,9 @@ Desktop.ini
 # ======== Configuration with secrets - IGNORED ========
 **/appsettings.json
 **/appsettings.*.json
+!**/appsettings.example.json
 
 # ======== Environment / logs / temp ========
 *.log
 *.tmp
 *.temp
-
-# ======== PWA service worker (generated at build time) ========
-web/MyApp/wwwroot/service-worker.js
-web/MyApp/wwwroot/service-worker.published.js

@@ -1,0 +1,38 @@
+/*
+ * Superficie base. El nombre lleva prefijo ui- a proposito: .card es una
+ * clase de Bootstrap y aqui se quiere otra cosa.
+ */
+
+.ui-card {
+    padding: 16px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.ui-card__header {
+    margin-bottom: var(--space-3);
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.ui-card__footer {
+    margin-top: var(--space-3);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-border);
+}
+
+.ui-card--flush {
+    padding: 0;
+}
+
+.ui-card--flush .ui-card__header,
+.ui-card--flush .ui-card__footer {
+    padding-right: 16px;
+    padding-left: 16px;
+}
+
+.ui-card--flush .ui-card__body {
+    padding: 16px;
+}

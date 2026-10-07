@@ -1,0 +1,44 @@
+@namespace MyApp.Components.UI
+@*
+    Linea de tiempo. El estado del paso va en un texto oculto ademas del
+    color, para que no dependa de distinguir el verde del gris.
+*@
+<ol class="ui-timeline">
+    @foreach (var item in Items)
+    {
+        var state = item.State.ToString().ToLowerInvariant();
+
+        <li class="ui-timeline__item">
+            <span class="ui-timeline__dot ui-timeline__dot--@state" aria-hidden="true"></span>
+
+            <div class="ui-timeline__content">
+                <div class="ui-timeline__head">
+                    <span class="ui-timeline__title">@item.Title</span>
+                    <span class="ui-sr-only">@StateLabel(item.State)</span>
+                    @if (!string.IsNullOrWhiteSpace(item.Timestamp))
+                    {
+                        <time class="ui-timeline__time">@item.Timestamp</time>
+                    }
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(item.Description))
+                {
+                    <p class="ui-timeline__description">@item.Description</p>
+                }
+            </div>
+        </li>
+    }
+</ol>
+
+@code {
+    /// <summary>Pasos a mostrar, en orden.</summary>
+    [Parameter]
+    public IReadOnlyList<TimelineItem> Items { get; set; } = [];
+
+    private static string StateLabel(TimelineState state) => state switch
+    {
+        TimelineState.Completed => "Completado",
+        TimelineState.Current => "En curso",
+        _ => "Pendiente",
+    };
+}

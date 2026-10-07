@@ -1,0 +1,82 @@
+/*
+ * Cabecera de perfil. Sin anchos fijos: en pantallas estrechas los datos
+ * bajan a una segunda linea en vez de recortar el nombre.
+ */
+
+.ui-profile-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.ui-profile-header__avatar {
+    flex: none;
+    width: 64px;
+    height: 64px;
+    border: 2px solid var(--color-surface);
+    border-radius: 50%;
+    background: var(--color-secondary);
+    box-shadow: var(--shadow-avatar);
+    object-fit: cover;
+}
+
+.ui-profile-header__avatar--initials {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-surface);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: .5px;
+}
+
+.ui-profile-header__info {
+    flex: 1;
+    min-width: 0;
+}
+
+.ui-profile-header__name {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--color-primary);
+}
+
+.ui-profile-header__subtitle {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--color-secondary);
+}
+
+.ui-profile-header__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    margin-top: 4px;
+}
+
+.ui-profile-header__meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--color-text-secondary);
+}
+
+.ui-profile-header__actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+@media (max-width: 420px) {
+    .ui-profile-header {
+        flex-wrap: wrap;
+    }
+
+    .ui-profile-header__actions {
+        width: 100%;
+    }
+}

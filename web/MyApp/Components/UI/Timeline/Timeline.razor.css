@@ -1,0 +1,101 @@
+/*
+ * Linea de tiempo. La guia vertical la dibuja el propio elemento de la lista
+ * con un pseudoelemento, para no anadir un nodo mas al marcado.
+ */
+
+.ui-timeline {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ui-timeline__item {
+    position: relative;
+    display: flex;
+    gap: 14px;
+    padding-bottom: var(--space-4);
+}
+
+/* El ultimo paso no necesita cola. */
+.ui-timeline__item:last-child {
+    padding-bottom: 0;
+}
+
+/* La linea arranca debajo del nodo y llega hasta el siguiente. */
+.ui-timeline__item:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 22px;
+    bottom: 0;
+    left: 9px;
+    width: 2px;
+    background: var(--color-border-strong);
+}
+
+.ui-timeline__dot {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    border: 2px solid var(--color-border-strong);
+    border-radius: 50%;
+    background: var(--color-surface);
+}
+
+.ui-timeline__dot--completed {
+    border-color: var(--color-success);
+    background: var(--color-success);
+}
+
+.ui-timeline__dot--current {
+    border-color: var(--color-secondary);
+    background: var(--color-secondary);
+    box-shadow: 0 0 0 3px var(--focus-ring-color);
+}
+
+.ui-timeline__dot--pending {
+    border-color: var(--color-border-strong);
+    background: var(--color-surface);
+}
+
+.ui-timeline__content {
+    flex: 1;
+    min-width: 0;
+}
+
+.ui-timeline__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2);
+}
+
+.ui-timeline__title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-primary);
+}
+
+.ui-timeline__time {
+    flex: none;
+    font-size: 12px;
+    white-space: nowrap;
+    color: var(--color-text-muted);
+}
+
+.ui-timeline__description {
+    margin: 2px 0 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--color-text-secondary);
+}
+
+@media (max-width: 420px) {
+    /* La hora baja debajo del titulo antes que pelearse con el. */
+    .ui-timeline__head {
+        flex-direction: column;
+        gap: 0;
+    }
+}

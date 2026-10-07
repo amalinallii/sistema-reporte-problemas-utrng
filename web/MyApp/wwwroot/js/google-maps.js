@@ -1,5 +1,7 @@
-// Conexión con la Google Maps JavaScript API. La key se expone en el bundle:
-// restrínjala por referrer HTTP en Google Cloud.
+// Conexión con la Google Maps JavaScript API.
+// La API key viaja al bundle de Blazor WASM: restrínjala por referrer HTTP en
+// Google Cloud, porque no puede tratarse como un secreto.
+
 let loaderPromise = null;
 const maps = new Map();
 

@@ -1,0 +1,50 @@
+/*
+ * Rejilla de evidencias. El ancho minimo de la columna decide cuantas caben:
+ * dos en movil, mas en pantallas grandes, sin tocar nada.
+ */
+
+.ui-evidence-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ui-evidence-tile {
+    position: relative;
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-alt);
+}
+
+.ui-evidence-tile__image {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+}
+
+.ui-evidence-tile__icon {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: var(--radius);
+    background: rgba(26, 43, 76, .72);
+    color: var(--color-surface);
+}
+
+.ui-evidence-tile__caption {
+    padding: 8px 10px;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--color-text-secondary);
+}

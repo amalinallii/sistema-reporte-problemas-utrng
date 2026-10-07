@@ -1,77 +1,91 @@
-.page {
+/*
+ * MainLayout.razor.css
+ * Estilos del armazon de la aplicacion: barra lateral, encabezado y
+ * contenido. El scope que Blazor agrega a los selectores permite que estas
+ * reglas ganen a las de Bootstrap sin recurrir a !important.
+ */
+
+.app-shell {
     position: relative;
     display: flex;
     flex-direction: column;
 }
 
-main {
+.app-shell__main {
     flex: 1;
 }
 
-.sidebar {
-    background-image: linear-gradient(180deg, rgb(5, 39, 103) 0%, #3a0647 70%);
+.app-sidebar {
+    background-image: linear-gradient(180deg, var(--color-sidebar-top) 0%, var(--color-sidebar-bottom) 70%);
 }
 
-.top-row {
-    background-color: #f7f7f7;
-    border-bottom: 1px solid #d6d5d5;
-    justify-content: flex-end;
-    height: 3.5rem;
+/* Encabezado del contenido */
+.app-header {
     display: flex;
     align-items: center;
+    justify-content: flex-end;
+    height: var(--header-height);
+    padding-inline: 1.5rem;
+    background-color: var(--color-header-bg);
+    border-bottom: 1px solid var(--color-border);
 }
 
-    .top-row ::deep a, .top-row ::deep .btn-link {
-        white-space: nowrap;
-        margin-left: 1.5rem;
-        text-decoration: none;
-    }
-
-    .top-row ::deep a:hover, .top-row ::deep .btn-link:hover {
-        text-decoration: underline;
-    }
-
-    .top-row ::deep a:first-child {
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-@media (max-width: 640.98px) {
-    .top-row {
-        justify-content: space-between;
-    }
-
-    .top-row ::deep a, .top-row ::deep .btn-link {
-        margin-left: 0;
-    }
+.app-header a,
+.app-header .btn-link {
+    white-space: nowrap;
+    margin-left: 1.5rem;
+    text-decoration: none;
 }
 
+.app-header a:hover,
+.app-header .btn-link:hover {
+    text-decoration: underline;
+}
+
+.app-header a:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Contenido de la pagina */
+.app-content {
+    padding-top: 1.1rem;
+    padding-inline: 1.5rem;
+}
+
+/* Pantallas anchas: la barra lateral pasa a ser fija */
 @media (min-width: 641px) {
-    .page {
+    .app-shell {
         flex-direction: row;
     }
 
-    .sidebar {
-        width: 250px;
+    .app-sidebar {
+        width: var(--sidebar-width);
         height: 100vh;
         position: sticky;
         top: 0;
     }
 
-    .top-row {
+    .app-header {
         position: sticky;
         top: 0;
         z-index: 1;
     }
 
-    .top-row.auth ::deep a:first-child {
-        flex: 1;
-        text-align: right;
-        width: 0;
+    .app-header,
+    .app-content {
+        padding-inline: 2rem 1.5rem;
+    }
+}
+
+/* Pantallas angostas: el contenido controla el espacio del encabezado */
+@media (max-width: 640.98px) {
+    .app-header {
+        justify-content: space-between;
     }
 
-    .top-row, article {
-        padding-left: 2rem !important;
-        padding-right: 1.5rem !important;
+    .app-header a,
+    .app-header .btn-link {
+        margin-left: 0;
     }
 }
