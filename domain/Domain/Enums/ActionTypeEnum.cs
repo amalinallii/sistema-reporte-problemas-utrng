@@ -6,8 +6,10 @@ namespace Domain.Enums;
 
 public enum ActionTypeEnum
 {
-    CambioEstado = 1,
-    Reasignacion = 2,
-    Cancelacion = 3,
-    Comentario = 4
+    StatusChange = 1,
+    Reassignment = 2,
+    Cancellation = 3,
+    Comment = 4,
+    PriorityChange = 5
+
 }
