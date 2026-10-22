@@ -44,6 +44,8 @@ public enum UiIcon
     Clock,
     /// <summary>Carnet o documento de identidad.</summary>
     IdCard,
+    /// <summary>Menu hamburguesa.</summary>
+    Menu,
     /// <summary>Cerrar.</summary>
     Close,
     /// <summary>Advertencia.</summary>
@@ -68,4 +70,14 @@ public enum UiIcon
     SignOut,
     /// <summary>Imagen.</summary>
     Image,
+    /// <summary>Apuntar la posicion exacta del dispositivo.</summary>
+    Crosshair,
+    /// <summary>Sol / modo claro.</summary>
+    Sun,
+    /// <summary>Luna / modo oscuro.</summary>
+    Moon,
+    /// <summary>Enviar.</summary>
+    Send,
+    /// <summary>Eliminar.</summary>
+    Trash,
 }

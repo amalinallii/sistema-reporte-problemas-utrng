@@ -1,34 +1,43 @@
-﻿<div class="nav-header navbar navbar-dark">
-    <div class="container-fluid">
-        <a class="nav-header__brand navbar-brand" href="">MyApp</a>
-        <button title="Navigation menu" class="nav-header__toggler navbar-toggler" @onclick="ToggleNavMenu">
-            <span class="navbar-toggler-icon"></span>
+﻿@* Barra de navegacion propia. El estado de apertura lo controla MainLayout
+   y se cierra al elegir un destino. *@
+<nav id="app-nav" class="app-nav" aria-label="Navegación principal">
+    <div class="app-nav__header">
+        <a class="app-nav__brand" href="">MyApp</a>
+        <button class="app-nav__close"
+                type="button"
+                title="Cerrar menú"
+                aria-label="Cerrar menú"
+                @onclick="CloseAsync">
+            <Icon Name="UiIcon.Close" Size="18" />
         </button>
     </div>
-</div>
 
-<div class="nav-scrollable @NavMenuStateClass" @onclick="ToggleNavMenu">
-    <nav class="nav-list">
-        <div class="nav-list__item">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="nav-icon nav-icon--home" aria-hidden="true"></span> Home
+    <div class="app-nav__list">
+        <div class="app-nav__item" @onclick="CloseAsync">
+            <NavLink href="" Match="NavLinkMatch.All">
+                <Icon Name="UiIcon.Home" Size="18" />
+                <span>Home</span>
             </NavLink>
         </div>
-        <div class="nav-list__item">
-            <NavLink class="nav-link" href="mapa">
-                <span class="nav-icon nav-icon--map" aria-hidden="true"></span> Mapa
+        <div class="app-nav__item" @onclick="CloseAsync">
+            <NavLink href="mapa">
+                <Icon Name="UiIcon.Pin" Size="18" />
+                <span>Mapa</span>
             </NavLink>
         </div>
-    </nav>
-</div>
+        <div class="app-nav__item" @onclick="CloseAsync">
+            <NavLink href="reportar">
+                <Icon Name="UiIcon.Send" Size="18" />
+                <span>Reportar</span>
+            </NavLink>
+        </div>
+    </div>
+</nav>
 
 @code {
-    private bool collapseNavMenu = true;
+    /// <summary>Se dispara cuando el usuario elige un destino o cierra el menu.</summary>
+    [Parameter]
+    public EventCallback OnClose { get; set; }
 
-    private string? NavMenuStateClass => collapseNavMenu ? "nav-scrollable--closed" : null;
-
-    private void ToggleNavMenu()
-    {
-        collapseNavMenu = !collapseNavMenu;
-    }
+    private Task CloseAsync() => OnClose.InvokeAsync();
 }

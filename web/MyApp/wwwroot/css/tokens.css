@@ -83,3 +83,33 @@
     /* Foco */
     --focus-ring-color: rgba(74, 111, 165, .35);
 }
+
+/*
+ * Modo oscuro (paleta pendiente)
+ * ---------------------------------------------------------------------------
+ * El cambio de tema ya funciona: ThemeService pone [data-bs-theme="dark"] en
+ * <html> y Bootstrap 5.3 cambia sus propias variables con ese atributo, asi
+ * que lo que viene de Bootstrap ya reacciona.
+ *
+ * Lo que falta es esta paleta. Los tokens de :root de arriba son claros, de
+ * modo que las piezas que usan var(--color-*) (superficies, texto, bordes,
+ * estados) seguirian con su color claro sobre fondo oscuro. Cuando se defina,
+ * se reescriben aqui sin tocar ningun componente.
+ *
+ * Ejemplo de como se rellenaria (sin activar todavia):
+ *
+ * [data-bs-theme="dark"] {
+ *     --color-header-bg: #1f2937;
+ *     --color-background: #111827;
+ *     --color-surface: #1f2937;
+ *     --color-surface-subtle: #273244;
+ *     --color-surface-alt: #374151;
+ *     --color-border: #374151;
+ *     --color-border-strong: #4b5563;
+ *
+ *     --color-text: #e5e7eb;
+ *     --color-text-secondary: #9ca3af;
+ *     --color-text-muted: #6b7280;
+ *     --color-text-input: #d1d5db;
+ * }
+ */

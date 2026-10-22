@@ -1,4 +1,5 @@
 using Microsoft.JSInterop;
+using MyApp.Models;
 
 namespace MyApp.Services;
 
@@ -38,6 +39,34 @@ public sealed class GoogleMapsService : IAsyncDisposable
         var maps = await EnsureModuleAsync();
 
         await maps.InvokeVoidAsync("panTo", containerId, latitude, longitude);
+    }
+
+    /// <summary>Coloca o mueve el marcador de la ubicación seleccionada.</summary>
+    public async Task AddMarkerAsync(string containerId, double latitude, double longitude, string? title = null)
+    {
+        var maps = await EnsureModuleAsync();
+
+        await maps.InvokeVoidAsync("addMarker", containerId, latitude, longitude, title);
+    }
+
+    /// <summary>Reemplaza los marcadores de las ubicaciones guardadas.</summary>
+    public async Task SetLocationMarkersAsync(string containerId, IReadOnlyList<MapMarker> markers)
+    {
+        var maps = await EnsureModuleAsync();
+
+        await maps.InvokeVoidAsync("setLocationMarkers", containerId, markers);
+    }
+
+    /// <summary>
+    /// Escucha los clics sobre el mapa. <typeparamref name="T"/> debe exponer un
+    /// método <c>[JSInvokable] OnMapClicked(double, double)</c>.
+    /// </summary>
+    public async Task EnableClickAsync<T>(string containerId, DotNetObjectReference<T> reference)
+        where T : class
+    {
+        var maps = await EnsureModuleAsync();
+
+        await maps.InvokeVoidAsync("onMapClick", containerId, reference);
     }
 
     /// <summary>

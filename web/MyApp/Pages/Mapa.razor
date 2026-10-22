@@ -1,6 +1,9 @@
 @page "/mapa"
 @implements IAsyncDisposable
 @inject GoogleMapsService Maps
+@inject LocationApiService Locations
+@inject GeolocationService Geolocation
+@inject ValidationService Validation
 
 <PageTitle>Mapa</PageTitle>
 
@@ -13,13 +16,133 @@
 
 <div id="@ContainerId" class="map-canvas"></div>
 
+<Card>
+    <Header>
+        <SectionHeader Title="Nueva ubicación" Icon="UiIcon.Pin" Level="2" />
+    </Header>
+    <ChildContent>
+        @if (pendingLatitude is null || pendingLongitude is null)
+        {
+            <p class="map-hint">Toca el mapa para elegir el punto, o usa tu ubicación exacta.</p>
+        }
+        else
+        {
+            <p class="map-hint">
+                Punto seleccionado: @pendingLatitude.Value.ToString("0.######"), @pendingLongitude.Value.ToString("0.######")
+            </p>
+        }
+
+        <div class="map-actions">
+            <Button Variant="ButtonVariant.Secondary"
+                    Icon="UiIcon.Crosshair"
+                    OnClick="UseMyLocationAsync"
+                    Disabled="isLocating">
+                @(isLocating ? "Ubicando…" : "Usar mi ubicación")
+            </Button>
+        </div>
+
+        <div class="map-form">
+            <label class="map-form__field">
+                <span class="map-form__label">Tipo de área</span>
+                <select class="map-form__select" @bind="selectedAreaType">
+                    @foreach (var areaType in areaTypes)
+                    {
+                        <option value="@areaType">@areaType</option>
+                    }
+                </select>
+            </label>
+
+            <Input Label="Descripción"
+                   Placeholder="Referencia del lugar"
+                   maxlength="500"
+                   ErrorText="@descriptionError"
+                   OnBlur="ValidateDescriptionAsync"
+                   Value="@description"
+                   ValueExpression="@(() => description)"
+                   ValueChanged="OnDescriptionChanged" />
+        </div>
+
+        @if (formMessage is not null)
+        {
+            <p class="map-message">@formMessage</p>
+        }
+    </ChildContent>
+    <Footer>
+        <Button OnClick="SaveAsync"
+                Icon="UiIcon.Check"
+                Disabled="isSaving">
+            @(isSaving ? "Guardando…" : "Guardar ubicación")
+        </Button>
+    </Footer>
+</Card>
+
+<SectionHeader Title="Ubicaciones guardadas" Icon="UiIcon.List" Level="2" Count="locations.Count" />
+
+@if (isLoading)
+{
+    <p class="map-hint">Cargando ubicaciones…</p>
+}
+else if (locations.Count == 0)
+{
+    <p class="map-hint">Todavía no hay ubicaciones guardadas.</p>
+}
+else
+{
+    <div class="locations">
+        @foreach (var location in locations)
+        {
+            <Card>
+                <ChildContent>
+                    <div class="locations__row">
+                        <Badge Variant="BadgeVariant.Info">@location.AreaType</Badge>
+                        <span class="locations__date">@location.CreatedAt.ToLocalTime().ToString("g")</span>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(location.Description))
+                    {
+                        <p class="locations__description">@location.Description</p>
+                    }
+                    @if (location.Latitude is not null && location.Longitude is not null)
+                    {
+                        <p class="locations__coords">
+                            @location.Latitude.Value.ToString("0.######"), @location.Longitude.Value.ToString("0.######")
+                        </p>
+                    }
+                </ChildContent>
+            </Card>
+        }
+    </div>
+}
+
 @code {
     private const string ContainerId = "mapa-principal";
     private const double Latitude = 19.4326;
     private const double Longitude = -99.1332;
     private const int Zoom = 14;
 
+    private static readonly AreaType[] areaTypes = Enum.GetValues<AreaType>();
+
+    private readonly List<LocationModel> locations = [];
+
+    private DotNetObjectReference<Mapa>? selfReference;
+
     private string? errorMessage;
+    private string? formMessage;
+    private string? description;
+    private string? descriptionError;
+
+    private AreaType selectedAreaType = AreaType.Edificio;
+
+    private double? pendingLatitude;
+    private double? pendingLongitude;
+
+    private bool isLoading;
+    private bool isSaving;
+    private bool isLocating;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadLocationsAsync();
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -31,6 +154,10 @@
         try
         {
             await Maps.InitAsync(ContainerId, Latitude, Longitude, Zoom);
+
+            selfReference ??= DotNetObjectReference.Create(this);
+            await Maps.EnableClickAsync(ContainerId, selfReference);
+            await RenderLocationMarkersAsync();
         }
         catch (Exception exception)
         {
@@ -40,8 +167,210 @@
         StateHasChanged();
     }
 
+    [JSInvokable]
+    public async Task OnMapClicked(double latitude, double longitude)
+    {
+        pendingLatitude = latitude;
+        pendingLongitude = longitude;
+        formMessage = null;
+
+        await Maps.AddMarkerAsync(ContainerId, latitude, longitude, selectedAreaType.ToString());
+
+        StateHasChanged();
+    }
+
+    private async Task UseMyLocationAsync()
+    {
+        isLocating = true;
+        formMessage = null;
+        errorMessage = null;
+
+        StateHasChanged();
+
+        try
+        {
+            var position = await Geolocation.ReadAsync();
+
+            if (position is null)
+            {
+                formMessage = Geolocation.LastError ?? "No se pudo obtener tu ubicación.";
+                return;
+            }
+
+            pendingLatitude = position.Latitude;
+            pendingLongitude = position.Longitude;
+
+            var coordinateError = await Validation.ValidateCoordinatesAsync(
+                position.Latitude,
+                position.Longitude);
+
+            if (coordinateError is not null)
+            {
+                formMessage = coordinateError;
+                return;
+            }
+
+            await Maps.PanToAsync(ContainerId, position.Latitude, position.Longitude);
+            await Maps.AddMarkerAsync(ContainerId, position.Latitude, position.Longitude, selectedAreaType.ToString());
+
+            var accuracy = position.Accuracy is null
+                ? string.Empty
+                : $" Precisión aproximada: {Math.Round(position.Accuracy.Value)} m.";
+
+            formMessage = $"Ubicación exacta obtenida.{accuracy}";
+        }
+        catch (Exception exception)
+        {
+            formMessage = $"No se pudo leer tu ubicación: {exception.Message}";
+        }
+        finally
+        {
+            isLocating = false;
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task LoadLocationsAsync()
+    {
+        isLoading = true;
+
+        try
+        {
+            var result = await Locations.GetAllAsync();
+
+            locations.Clear();
+            locations.AddRange(result);
+        }
+        catch (ApiRequestException exception)
+        {
+            errorMessage = $"No se pudieron cargar las ubicaciones: {exception.Message}";
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "No se pudieron cargar las ubicaciones: no se pudo conectar con el servidor.";
+        }
+        catch (Exception exception)
+        {
+            errorMessage = $"No se pudieron cargar las ubicaciones: {exception.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task RenderLocationMarkersAsync()
+    {
+        var markers = locations
+            .Where(location => location.Latitude is not null && location.Longitude is not null)
+            .Select(location => new MapMarker(
+                (double)location.Latitude!.Value,
+                (double)location.Longitude!.Value,
+                BuildMarkerTitle(location)))
+            .ToList();
+
+        await Maps.SetLocationMarkersAsync(ContainerId, markers);
+    }
+
+    private static string BuildMarkerTitle(LocationModel location)
+        => string.IsNullOrWhiteSpace(location.Description)
+            ? location.AreaType.ToString()
+            : $"{location.AreaType} — {location.Description}";
+
+    private void OnDescriptionChanged(string value)
+    {
+        description = value;
+        descriptionError = null;
+        formMessage = null;
+    }
+
+    private async Task ValidateDescriptionAsync()
+    {
+        descriptionError = await Validation.ValidateFieldAsync(new FieldValidationRequest
+        {
+            Type = "text",
+            Label = "La descripción",
+            Value = description,
+            Rules = new FieldValidationRules { MaxLength = 500 }
+        });
+    }
+
+    private async Task SaveAsync()
+    {
+        formMessage = null;
+
+        await ValidateDescriptionAsync();
+
+        if (descriptionError is not null)
+        {
+            return;
+        }
+
+        if (pendingLatitude is null || pendingLongitude is null)
+        {
+            formMessage = "Elige un punto en el mapa antes de guardar.";
+            return;
+        }
+
+        var coordinateError = await Validation.ValidateCoordinatesAsync(
+            pendingLatitude,
+            pendingLongitude);
+
+        if (coordinateError is not null)
+        {
+            formMessage = coordinateError;
+            return;
+        }
+
+        isSaving = true;
+
+        try
+        {
+            var request = new CreateLocationRequest
+            {
+                AreaType = selectedAreaType,
+                Latitude = (decimal)pendingLatitude.Value,
+                Longitude = (decimal)pendingLongitude.Value,
+                Description = string.IsNullOrWhiteSpace(description) ? null : description.Trim()
+            };
+
+            var created = await Locations.CreateAsync(request);
+
+            if (created is not null)
+            {
+                locations.Insert(0, created);
+                await RenderLocationMarkersAsync();
+            }
+
+            description = null;
+            descriptionError = null;
+            formMessage = "Ubicación guardada.";
+        }
+        catch (ApiRequestException exception)
+        {
+            formMessage = exception.Message;
+            descriptionError = exception.GetFieldError("Description") ?? descriptionError;
+        }
+        catch (HttpRequestException)
+        {
+            formMessage = "No se pudo guardar la ubicación: no se pudo conectar con el servidor.";
+        }
+        catch (Exception exception)
+        {
+            formMessage = $"No se pudo guardar la ubicación: {exception.Message}";
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
     public async ValueTask DisposeAsync()
     {
+        selfReference?.Dispose();
+        selfReference = null;
+
         await Maps.DisposeMapAsync(ContainerId);
     }
 }

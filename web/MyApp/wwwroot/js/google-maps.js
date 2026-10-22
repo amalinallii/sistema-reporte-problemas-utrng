@@ -91,6 +91,86 @@ export function panTo(containerId, latitude, longitude) {
   maps.get(containerId)?.map.panTo({ lat: latitude, lng: longitude });
 }
 
+// Coloca (o mueve) el marcador de la ubicación seleccionada.
+export function addMarker(containerId, latitude, longitude, title) {
+  const entry = maps.get(containerId);
+
+  if (!entry) {
+    return;
+  }
+
+  if (entry.marker) {
+    entry.marker.setPosition({ lat: latitude, lng: longitude });
+    entry.marker.setTitle(title ?? '');
+    return;
+  }
+
+  entry.marker = new entry.api.Marker({
+    map: entry.map,
+    position: { lat: latitude, lng: longitude },
+    title: title ?? ''
+  });
+}
+
+// Reemplaza los marcadores de las ubicaciones guardadas. Son independientes del
+// marcador de selección que administra addMarker.
+export function setLocationMarkers(containerId, locations) {
+  const entry = maps.get(containerId);
+
+  if (!entry) {
+    return;
+  }
+
+  entry.locationMarkers ??= [];
+  entry.locationMarkers.forEach((marker) => marker.setMap(null));
+  entry.locationMarkers = [];
+
+  (locations ?? []).forEach((location) => {
+    // El serializador de Blazor entrega camelCase, pero aceptamos ambas formas.
+    const latitude = location.latitude ?? location.Latitude;
+    const longitude = location.longitude ?? location.Longitude;
+
+    if (latitude == null || longitude == null) {
+      return;
+    }
+
+    const marker = new entry.api.Marker({
+      map: entry.map,
+      position: { lat: latitude, lng: longitude },
+      title: location.title ?? location.Title ?? ''
+    });
+
+    entry.locationMarkers.push(marker);
+  });
+}
+
+// Registra un clic sobre el mapa y avisa a .NET con las coordenadas.
+// Una segunda llamada reemplaza el receptor anterior (evita duplicados).
+export function onMapClick(containerId, dotNetReference) {
+  const entry = maps.get(containerId);
+
+  if (!entry) {
+    return;
+  }
+
+  entry.clickListener?.remove();
+
+  entry.dotNetReference = dotNetReference;
+  entry.clickListener = entry.map.addListener('click', (event) => {
+    dotNetReference.invokeMethodAsync('OnMapClicked', event.latLng.lat(), event.latLng.lng());
+  });
+}
+
 export function disposeMap(containerId) {
+  const entry = maps.get(containerId);
+
+  if (!entry) {
+    return;
+  }
+
+  entry.clickListener?.remove();
+  entry.marker?.setMap(null);
+  entry.locationMarkers?.forEach((marker) => marker.setMap(null));
+
   maps.delete(containerId);
 }

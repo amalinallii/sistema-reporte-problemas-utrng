@@ -1,17 +1,71 @@
 ﻿@inherits LayoutComponentBase
+@implements IDisposable
+@inject ThemeService Themes
 
-<div class="app-shell">
+<div class="app-shell @(navOpen ? "app-shell--nav-open" : null)">
     <div class="app-sidebar">
-        <NavMenu />
+        <NavMenu OnClose="CloseNav" />
     </div>
+
+    <div class="app-backdrop" @onclick="CloseNav"></div>
 
     <main class="app-shell__main">
         <div class="app-header">
+            <button class="app-header__menu"
+                    type="button"
+                    title="@NavAction"
+                    aria-label="@NavAction"
+                    aria-controls="app-nav"
+                    aria-expanded="@NavExpanded"
+                    @onclick="ToggleNav">
+                <Icon Name="UiIcon.Menu" />
+            </button>
+
             <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
+            <button class="app-header__theme"
+                    type="button"
+                    title="@ThemeAction"
+                    aria-label="@ThemeAction"
+                    @onclick="ToggleThemeAsync">
+                <Icon Name="ThemeActionIcon" />
+            </button>
         </div>
 
         <article class="app-content">
             @Body
         </article>
     </main>
+
+    <MobileNav />
 </div>
+
+@code {
+    private bool navOpen;
+
+    private string NavExpanded => navOpen ? "true" : "false";
+
+    private string NavAction => navOpen ? "Cerrar menú" : "Abrir menú";
+
+    private void ToggleNav() => navOpen = !navOpen;
+
+    private void CloseNav() => navOpen = false;
+
+    private UiIcon ThemeActionIcon => Themes.Current == Theme.Dark ? UiIcon.Sun : UiIcon.Moon;
+
+    private string ThemeAction => Themes.Current == Theme.Dark
+        ? "Cambiar a modo claro"
+        : "Cambiar a modo oscuro";
+
+    protected override async Task OnInitializedAsync()
+    {
+        Themes.Changed += OnThemeChanged;
+
+        await Themes.InitializeAsync();
+    }
+
+    private void OnThemeChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private Task ToggleThemeAsync() => Themes.ToggleAsync();
+
+    public void Dispose() => Themes.Changed -= OnThemeChanged;
+}

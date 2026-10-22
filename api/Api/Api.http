@@ -1,6 +1,20 @@
 @Api_HostAddress = http://localhost:5105
 
-GET {{Api_HostAddress}}/weatherforecast/
+### Listar ubicaciones
+GET {{Api_HostAddress}}/api/locations
 Accept: application/json
 
-###
+### Obtener una ubicación
+GET {{Api_HostAddress}}/api/locations/00000000-0000-0000-0000-000000000000
+Accept: application/json
+
+### Crear una ubicación
+POST {{Api_HostAddress}}/api/locations
+Content-Type: application/json
+
+{
+  "areaType": 2,
+  "latitude": 19.432600,
+  "longitude": -99.133200,
+  "description": "Cancha principal"
+}

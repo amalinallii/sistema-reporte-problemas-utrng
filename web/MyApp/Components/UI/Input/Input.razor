@@ -33,7 +33,7 @@
                aria-describedby="@DescribedBy"
                @bind="CurrentValue"
                @bind:event="oninput"
-               @onblur="OnBlur"
+               @onblur="HandleBlur"
                @attributes="AdditionalAttributes" />
     </div>
 
@@ -41,9 +41,9 @@
     {
         <span class="ui-input__hint" id="@($"{FieldId}-hint")">@Hint</span>
     }
-    @if (ErrorText is not null)
+    @if (DisplayError is not null)
     {
-        <span class="ui-input__error" id="@($"{FieldId}-error")">@ErrorText</span>
+        <span class="ui-input__error" id="@($"{FieldId}-error")">@DisplayError</span>
     }
 </div>
 
@@ -72,6 +72,17 @@
     [Parameter]
     public bool Required { get; set; }
 
+    /// <summary>
+    /// Error calculado fuera del EditContext, por ejemplo por un validador
+    /// de JavaScript. Tiene prioridad sobre el mensaje de DataAnnotations.
+    /// </summary>
+    [Parameter]
+    public string? ErrorText { get; set; }
+
+    /// <summary>Se dispara al perder el foco, despues de notificar al EditContext.</summary>
+    [Parameter]
+    public EventCallback OnBlur { get; set; }
+
     /// <summary>Icono opcional dentro del campo, antes del texto.</summary>
     [Parameter]
     public UiIcon? Icon { get; set; }
@@ -86,25 +97,27 @@
     private string FieldId { get; set; } = string.Empty;
 
     /// <summary>Primer mensaje de validacion del EditContext, si el campo esta en un formulario.</summary>
-    private string? ErrorText =>
+    private string? FormErrorText =>
         IsInsideForm ? EditContext.GetValidationMessages(FieldIdentifier).FirstOrDefault() : null;
+
+    private string? DisplayError => ErrorText ?? FormErrorText;
 
     private bool IsInsideForm => EditContext is not null && ValueExpression is not null;
 
-    private string? AriaInvalid => ErrorText is null ? null : "true";
+    private string? AriaInvalid => DisplayError is null ? null : "true";
 
     private string? DescribedBy
     {
         get
         {
-            if (Hint is null && ErrorText is null)
+            if (Hint is null && DisplayError is null)
             {
                 return null;
             }
 
             return Hint is null
                 ? $"{FieldId}-error"
-                : ErrorText is null
+                : DisplayError is null
                     ? $"{FieldId}-hint"
                     : $"{FieldId}-hint {FieldId}-error";
         }
@@ -125,11 +138,16 @@
         return true;
     }
 
-    private void OnBlur()
+    private async Task HandleBlur()
     {
         if (IsInsideForm)
         {
             EditContext.NotifyFieldChanged(FieldIdentifier);
+        }
+
+        if (OnBlur.HasDelegate)
+        {
+            await OnBlur.InvokeAsync();
         }
     }
 }

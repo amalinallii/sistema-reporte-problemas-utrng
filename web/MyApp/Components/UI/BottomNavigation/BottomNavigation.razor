@@ -2,7 +2,7 @@
 @*
     Barra de navegacion inferior de la PWA. Va fija al fondo, asi que la
     pagina que la use tiene que reservar el alto con padding, por ejemplo
-    padding-bottom: calc(60px + env(safe-area-inset-bottom)).
+    padding-bottom: calc(112px + env(safe-area-inset-bottom)).
 
     No conoce rutas ni pantallas: recibe los elementos ya armados. Cada uno
     es un enlace si trae Href, y un boton si solo quiere avisar con
@@ -20,7 +20,7 @@
                 @if (item.Href is null)
                 {
                     <button type="button"
-                            class="ui-bottom-nav__link"
+                            class="@LinkCssClass(item, isHighlighted)"
                             aria-current="@AriaCurrent(isActive)"
                             aria-label="@item.AriaLabel"
                             @onclick="() => Select(item)">
@@ -74,8 +74,8 @@
 
     private static RenderFragment Glyph(BottomNavigationItem item, bool isHighlighted) =>
         isHighlighted
-            ? @<span class="ui-bottom-nav__highlight"><Icon Name="@item.Icon" Size="20" /></span>
-            : @<Icon Name="@item.Icon" Size="20" />;
+            ? @<span class="ui-bottom-nav__highlight"><Icon Name="@item.Icon" Size="28" /></span>
+            : @<Icon Name="@item.Icon" Size="22" />;
 
     private static string? AriaCurrent(bool isActive) => isActive ? "page" : null;
 

@@ -1,16 +1,63 @@
 using System.Text;
+using Api.Common.Errors;
 using Api.Data;
+using Api.Mappings;
+using Api.Middleware;
+using Api.Repositories.Contracts;
+using Api.Repositories.Implementations;
+using Api.Services.Contracts;
+using Api.Services.Implementations;
+using Api.Storage;
+using Api.Storage.Contracts;
+using Api.Storage.Implementations;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
+const string webCorsPolicy = "web";
+
+builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
+// Unifica los errores de validacion de [ApiController] con el mismo contrato
+// que usa ExceptionHandlingMiddleware: { statusCode, message, traceId, errors }.
+builder.Services.Configure<ApiBehaviorOptions>(options =>
+{
+    options.InvalidModelStateResponseFactory = context =>
+    {
+        var errors = context.ModelState
+            .Where(entry => entry.Value is { Errors.Count: > 0 })
+            .ToDictionary(
+                entry => entry.Key,
+                entry => entry.Value!.Errors
+                    .Select(error => string.IsNullOrWhiteSpace(error.ErrorMessage)
+                        ? ErrorMessages.BadRequest
+                        : error.ErrorMessage)
+                    .ToArray(),
+                StringComparer.OrdinalIgnoreCase);
+
+        var message = errors.Values
+            .SelectMany(values => values)
+            .FirstOrDefault()
+            ?? ErrorMessages.BadRequest;
+
+        return new BadRequestObjectResult(new ErrorResponse
+        {
+            StatusCode = StatusCodes.Status400BadRequest,
+            Message = message,
+            TraceId = context.HttpContext.TraceIdentifier,
+            Errors = errors
+        });
+    };
+});
+
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseSqlServer(builder.Configuration.GetConnectionString("SolucionRP")));
 
 // Identity
 builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(options =>
@@ -28,7 +75,7 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(options =>
 .AddEntityFrameworkStores<AppDbContext>()
 .AddDefaultTokenProviders();
 
-//JWT
+// JWT
 var jwt = builder.Configuration.GetSection("Jwt");
 var jwtKey = jwt["Key"]
     ?? throw new InvalidOperationException("Falta Jwt:Key en appsettings.json.");
@@ -55,45 +102,60 @@ builder.Services
 
 builder.Services.AddAuthorization();
 
-var app = builder.Build();
+builder.Services.AddScoped<ILocationRepository, LocationRepository>();
+builder.Services.AddScoped<ILocationService, LocationService>();
+builder.Services.AddSingleton<LocationMapper>();
+builder.Services.AddSingleton<MediaMapper>();
+builder.Services.AddScoped<IProblemTypeRepository, ProblemTypeRepository>();
+builder.Services.AddScoped<IProblemTypeService, ProblemTypeService>();
+builder.Services.AddSingleton<ProblemTypeMapper>();
 
-using (var scope = app.Services.CreateScope())
-{
-    await IdentitySeeder.SeedRolesAsync(scope.ServiceProvider);
-}
+builder.Services.Configure<MediaStorageOptions>(
+    builder.Configuration.GetSection(MediaStorageOptions.SectionName));
+builder.Services.AddSingleton<IMediaStorage, LocalMediaStorage>();
+
+builder.Services.AddCors(options =>
+    options.AddPolicy(webCorsPolicy, policy => policy
+        .WithOrigins(
+            "http://localhost:5143",
+            "https://localhost:7154")
+        .AllowAnyHeader()
+        .AllowAnyMethod()));
+
+var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
 
-app.UseHttpsRedirection();
+using (var scope = app.Services.CreateScope())
+{
+    var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    dbContext.Database.Migrate();
+
+    await IdentitySeeder.SeedRolesAsync(scope.ServiceProvider);
+}
+
+app.UseMiddleware<ExceptionHandlingMiddleware>();
+
+var mediaOptions = builder.Configuration
+    .GetSection(MediaStorageOptions.SectionName)
+    .Get<MediaStorageOptions>() ?? new MediaStorageOptions();
+var mediaRoot = mediaOptions.ResolveRootPath(app.Environment.ContentRootPath);
+Directory.CreateDirectory(mediaRoot);
+
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(mediaRoot),
+    RequestPath = mediaOptions.RequestPath
+});
+
+app.UseCors(webCorsPolicy);
 
 app.UseAuthentication();
 app.UseAuthorization();
 
-var summaries = new[]
-{
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
-
-app.MapGet("/weatherforecast", () =>
-{
-    var forecast = Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
-})
-.WithName("GetWeatherForecast");
+app.MapControllers();
 
 app.Run();
-
-public record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}

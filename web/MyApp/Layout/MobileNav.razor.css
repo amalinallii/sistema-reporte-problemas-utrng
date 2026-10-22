@@ -1,0 +1,15 @@
+/*
+ * MobileNav.razor.css
+ * La barra inferior solo existe en tamano de telefono. En pantallas anchas
+ * manda la barra lateral del layout.
+ */
+
+.mobile-nav {
+    display: none;
+}
+
+@media (max-width: 640.98px) {
+    .mobile-nav {
+        display: block;
+    }
+}

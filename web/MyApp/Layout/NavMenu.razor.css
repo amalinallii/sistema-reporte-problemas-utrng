@@ -5,101 +5,92 @@
  * a !important.
  */
 
-.nav-header {
+.app-nav {
     display: flex;
-    align-items: center;
-    min-height: var(--header-height);
-    padding-inline-start: var(--space-3);
-    background-color: var(--color-nav-header-bg);
-}
-
-.nav-header__brand {
-    font-size: 1.1rem;
-}
-
-.nav-header__toggler {
-    background-color: rgba(255, 255, 255, 0.1);
-}
-
-.nav-scrollable {
+    flex-direction: column;
+    height: 100%;
     overflow-y: auto;
 }
 
-/* Estado del panel. Es una clase propia, no la de Bootstrap, porque el estado
-   lo controla Blazor y no el JavaScript de Bootstrap. */
-.nav-scrollable--closed {
-    display: none;
+/* Encabezado propio de la barra (sin el navbar de Bootstrap) */
+.app-nav__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: var(--header-height);
+    padding-inline: var(--space-3);
+    background-color: var(--color-nav-header-bg);
 }
 
-.nav-list {
+.app-nav__brand {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #fff;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.app-nav__brand:hover {
+    color: #fff;
+    text-decoration: none;
+}
+
+/* Boton de cerrar, visible solo cuando la barra es un cajon */
+.app-nav__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: var(--radius);
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    cursor: pointer;
+}
+
+.app-nav__close:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
+.app-nav__list {
     display: flex;
     flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-4) var(--space-3);
 }
 
-.nav-list__item {
+.app-nav__item {
     font-size: 0.9rem;
-    padding-inline: var(--space-3);
-    padding-bottom: var(--space-2);
-}
-
-.nav-list__item:first-of-type {
-    padding-top: var(--space-4);
-}
-
-.nav-list__item:last-of-type {
-    padding-bottom: var(--space-4);
 }
 
 /* Los enlaces los renderiza NavLink, asi que se alcanzan con ::deep. */
-.nav-list__item ::deep a {
+.app-nav__item ::deep a {
     display: flex;
     align-items: center;
+    gap: var(--space-3);
     height: 3rem;
-    line-height: 3rem;
+    padding-inline: var(--space-3);
     color: var(--color-nav-link);
     border-radius: var(--radius-sm);
+    text-decoration: none;
 }
 
-.nav-list__item ::deep a.active {
+.app-nav__item ::deep a.active {
     background-color: var(--color-nav-link-active-bg);
     color: #fff;
 }
 
-.nav-list__item ::deep a:hover {
+.app-nav__item ::deep a:hover {
     background-color: var(--color-nav-link-hover-bg);
     color: #fff;
 }
 
-/* Iconos de la navegacion */
-.nav-icon {
-    position: relative;
-    display: inline-block;
-    top: -1px;
-    width: 1.25rem;
-    height: 1.25rem;
-    margin-right: var(--space-3);
-    background-size: cover;
-}
-
-.nav-icon--home {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='white' class='bi bi-house-door-fill' viewBox='0 0 16 16'%3E%3Cpath d='M6.5 14.5v-3.505c0-.245.25-.495.5-.495h2c.25 0 .5.25.5.5v3.5a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5Z'/%3E%3C/svg%3E");
-}
-
-.nav-icon--map {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='white' class='bi bi-geo-alt-fill' viewBox='0 0 16 16'%3E%3Cpath d='M12.96 6.187a.75.75 0 0 1 1.248.072l2.905 3.843a.75.75 0 0 1-.01 1.124l-3.314 3.273a.75.75 0 0 1-.928-.076l-.823-.853V14h-.25a.75.75 0 0 1-.75-.75V7.5H7.5v1.487c0 .277-.148.536-.399.678l-.77.482a.75.75 0 0 1-.953-.535l-.01-1.602.001-.001c0-.002-.001-.003-.002-.004a.75.75 0 0 1 .09-.17l4.513-5.137a.75.75 0 0 1 .524-.262zm.813 1.28a1.5 1.5 0 0 0-2.496 0l-3.628 4.13A2.5 2.5 0 0 1 6.997 13.5H6.5v.5a.5.5 0 0 0 .5.5h.5v.5a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5V8.5h1.5v4.75a.5.5 0 0 0 .4.8l1.6-1a.5.5 0 0 0 .32-.453V7.25a.5.5 0 0 0-.209-.4l-.002-.001Z'/%3E%3C/svg%3E");
-}
-
 @media (min-width: 641px) {
-    .nav-header__toggler {
+    /* En pantallas anchas la barra esta siempre visible. */
+    .app-nav__close {
         display: none;
-    }
-
-    /* Nunca colapsar en pantallas anchas. */
-    .nav-scrollable--closed {
-        display: block;
-    }
-
-    .nav-scrollable {
-        height: calc(100vh - var(--header-height));
     }
 }

@@ -1,6 +1,8 @@
-﻿namespace Api.Repositories.Contracts
+﻿using Domain.Entities;
+
+namespace Api.Repositories.Contracts;
+
+public interface IProblemTypeRepository
 {
-    public interface IProblemTypeRepository
-    {
-    }
+    Task<IReadOnlyList<ProblemType>> GetAllAsync(CancellationToken cancellationToken = default);
 }

@@ -1,0 +1,19 @@
+@* Menu inferior para telefono. Es solo presentacion: todavia no filtra por
+   rol ni consulta la sesion. Cuando se agregue autorizacion, esta lista es el
+   punto donde se eligen los elementos permitidos. *@
+<div class="mobile-nav">
+    <BottomNavigation Items="items"
+                      HighlightIndex="2"
+                      AriaLabel="Navegación principal" />
+</div>
+
+@code {
+    private static readonly IReadOnlyList<BottomNavigationItem> items =
+    [
+        new() { Label = "Inicio", Icon = UiIcon.Home, Href = "", Active = true },
+        new() { Label = "Mis Reportes", Icon = UiIcon.List },
+        new() { Label = "Reportar", Icon = UiIcon.Plus, AriaLabel = "Crear nuevo reporte" },
+        new() { Label = "Ajustes", Icon = UiIcon.Tool },
+        new() { Label = "Perfil", Icon = UiIcon.User },
+    ];
+}
