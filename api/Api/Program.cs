@@ -1,4 +1,5 @@
-using System.Text;
+using System.Security.Claims;
+using Api.Common;
 using Api.Common.Errors;
 using Api.Data;
 using Api.Mappings;
@@ -10,12 +11,11 @@ using Api.Services.Implementations;
 using Api.Storage;
 using Api.Storage.Contracts;
 using Api.Storage.Implementations;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
-using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -75,30 +75,89 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(options =>
 .AddEntityFrameworkStores<AppDbContext>()
 .AddDefaultTokenProviders();
 
-// JWT
-var jwt = builder.Configuration.GetSection("Jwt");
-var jwtKey = jwt["Key"]
-    ?? throw new InvalidOperationException("Falta Jwt:Key en appsettings.json.");
+// Autenticacion: sesion con cookie HttpOnly emitida por la API + acceso con Google.
+var googleClientId = builder.Configuration["Authentication:Google:ClientId"]
+    ?? throw new InvalidOperationException("Falta Authentication:Google:ClientId en appsettings.json.");
+var googleClientSecret = builder.Configuration["Authentication:Google:ClientSecret"]
+    ?? throw new InvalidOperationException("Falta Authentication:Google:ClientSecret en appsettings.json.");
+var webUrl = (builder.Configuration["Web:BaseUrl"]
+    ?? throw new InvalidOperationException("Falta Web:BaseUrl en appsettings.json.")).TrimEnd('/');
 
 builder.Services
     .AddAuthentication(options =>
     {
-        options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-        options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+        options.DefaultScheme = AuthSchemes.Session;
+        options.DefaultAuthenticateScheme = AuthSchemes.Session;
+        options.DefaultChallengeScheme = AuthSchemes.Session;
+        options.DefaultForbidScheme = AuthSchemes.Session;
+        options.DefaultSignInScheme = AuthSchemes.Session;
     })
-    .AddJwtBearer(options =>
+    .AddCookie(AuthSchemes.Session, options =>
     {
-        options.TokenValidationParameters = new TokenValidationParameters
+        options.Cookie.Name = "utrng.session";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.ExpireTimeSpan = TimeSpan.FromHours(8);
+        options.SlidingExpiration = true;
+
+        
+        options.Events.OnRedirectToLogin = context =>
         {
-            ValidateIssuer = true,
-            ValidateAudience = true,
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
-            ValidIssuer = jwt["Issuer"],
-            ValidAudience = jwt["Audience"],
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return Task.CompletedTask;
         };
-    });
+        options.Events.OnRedirectToAccessDenied = context =>
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            return Task.CompletedTask;
+        };
+
+        
+        options.Events.OnValidatePrincipal = async context =>
+        {
+            var userId = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
+            var userManager = context.HttpContext.RequestServices
+                .GetRequiredService<UserManager<ApplicationUser>>();
+            var user = userId is null ? null : await userManager.FindByIdAsync(userId);
+
+            if (user is null || !user.Active)
+            {
+                context.RejectPrincipal();
+                await context.HttpContext.SignOutAsync(AuthSchemes.Session);
+            }
+        };
+    })
+    .AddCookie(AuthSchemes.External, options =>
+    {
+        options.Cookie.Name = "utrng.external";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+        options.ExpireTimeSpan = TimeSpan.FromMinutes(5);
+    })
+        .AddGoogle(options =>
+        {
+            options.SignInScheme = AuthSchemes.External;
+            options.ClientId = googleClientId;
+            options.ClientSecret = googleClientSecret;
+            options.CallbackPath = "/signin-google";
+
+     
+            options.CorrelationCookie.SameSite = SameSiteMode.Lax;
+            options.CorrelationCookie.SecurePolicy = CookieSecurePolicy.Always;
+
+            options.Events.OnRemoteFailure = context =>
+            {
+                ILogger logger = context.HttpContext.RequestServices
+                    .GetRequiredService<ILoggerFactory>()
+                    .CreateLogger("GoogleAuth");
+                logger.LogWarning(context.Failure, "Fallo el acceso con Google.");
+
+                context.Response.Redirect($"{webUrl}/login?error=google");
+                context.HandleResponse();
+                return Task.CompletedTask;
+            };
+        });
 
 builder.Services.AddAuthorization();
 
@@ -109,18 +168,19 @@ builder.Services.AddSingleton<MediaMapper>();
 builder.Services.AddScoped<IProblemTypeRepository, ProblemTypeRepository>();
 builder.Services.AddScoped<IProblemTypeService, ProblemTypeService>();
 builder.Services.AddSingleton<ProblemTypeMapper>();
+builder.Services.AddScoped<IAuthService, AuthService>();
 
 builder.Services.Configure<MediaStorageOptions>(
     builder.Configuration.GetSection(MediaStorageOptions.SectionName));
 builder.Services.AddSingleton<IMediaStorage, LocalMediaStorage>();
 
+
 builder.Services.AddCors(options =>
     options.AddPolicy(webCorsPolicy, policy => policy
-        .WithOrigins(
-            "http://localhost:5143",
-            "https://localhost:7154")
+        .WithOrigins("http://localhost:5143", webUrl)
         .AllowAnyHeader()
-        .AllowAnyMethod()));
+        .AllowAnyMethod()
+        .AllowCredentials()));
 
 var app = builder.Build();
 

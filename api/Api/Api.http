@@ -18,3 +18,38 @@ Content-Type: application/json
   "longitude": -99.133200,
   "description": "Cancha principal"
 }
+###  Admin correcto 
+POST {{Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "admin.prueba@utrng.test", "password": "Admin123*" }
+
+###  Técnico correcto 
+POST {{Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "tecnico.prueba@utrng.test", "password": "Tecnico123*" }
+
+### 3. Contraseña incorrecta 
+POST {{Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "tecnico.prueba@utrng.test", "password": "incorrecta" }
+
+###  Cuenta inactiva 
+POST {{Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "inactivo.prueba@utrng.test", "password": "Tecnico123*" }
+
+### 5. Reportante 
+POST {{Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "reportante.prueba@utrng.test", "password": "Reportante123*" }
+### Sin token 
+GET {{Api_HostAddress}}/api/locations
+
+### Con token 
+GET {{Api_HostAddress}}/api/locations
+Authorization: Bearer ......
