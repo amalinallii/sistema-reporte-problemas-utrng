@@ -19,7 +19,7 @@ public class AuthService(UserManager<ApplicationUser> userManager, IConfiguratio
         {
             return new GoogleLoginResult(null, AuthErrors.Domain);
         }
-
+        bool isNewUser = false;
         ApplicationUser? user = await userManager.FindByEmailAsync(email);
         if (user is null)
         {
@@ -40,11 +40,13 @@ public class AuthService(UserManager<ApplicationUser> userManager, IConfiguratio
                 return new GoogleLoginResult(null, AuthErrors.Failed);
             }
 
-            IdentityResult roleAdded = await userManager.AddToRoleAsync(user, Roles.Reporter);
+            IdentityResult roleAdded = await userManager.AddToRoleAsync(user, Roles.User);
             if (!roleAdded.Succeeded)
             {
+               
                 return new GoogleLoginResult(null, AuthErrors.Failed);
             }
+            isNewUser = true;
         }
 
         if (!user.Active)
@@ -63,14 +65,38 @@ public class AuthService(UserManager<ApplicationUser> userManager, IConfiguratio
         claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
 
         ClaimsIdentity identity = new(claims, AuthSchemes.Session);
-        return new GoogleLoginResult(new ClaimsPrincipal(identity), null);
+        return new GoogleLoginResult(new ClaimsPrincipal(identity), null, isNewUser); ;
     }
 
-    public CurrentUserDto GetCurrentUser(ClaimsPrincipal principal)
+    public async Task<CurrentUserDto?> GetCurrentUserAsync(ClaimsPrincipal principal)
     {
+        string? userId = principal.FindFirstValue(ClaimTypes.NameIdentifier);
+        ApplicationUser? user = userId is null ? null : await userManager.FindByIdAsync(userId);
+        if (user is null)
+        {
+            return null;
+        }
+
         return new CurrentUserDto(
-            principal.FindFirstValue(ClaimTypes.Name) ?? "",
-            principal.FindFirstValue(ClaimTypes.Email) ?? "",
-            principal.FindFirstValue(ClaimTypes.Role) ?? "");
+            $"{user.Name} {user.LastName}".Trim(),
+            user.Email ?? "",
+            principal.FindFirstValue(ClaimTypes.Role) ?? "",
+            user.PhoneNumber,
+            user.CreatedAt);
+    }
+    public async Task<bool> UpdatePhoneAsync(ClaimsPrincipal principal, string? phoneNumber)
+    {
+        string? userId = principal.FindFirstValue(ClaimTypes.NameIdentifier);
+        ApplicationUser? user = userId is null ? null : await userManager.FindByIdAsync(userId);
+        if (user is null)
+        {
+            return false;
+        }
+
+        user.PhoneNumber = string.IsNullOrWhiteSpace(phoneNumber) ? null : phoneNumber.Trim();
+        user.UpdatedAt = DateTime.UtcNow;
+
+        IdentityResult result = await userManager.UpdateAsync(user);
+        return result.Succeeded;
     }
 }

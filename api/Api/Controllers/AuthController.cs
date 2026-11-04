@@ -44,15 +44,17 @@ public class AuthController(IAuthService authService, IConfiguration config) : C
         }
 
         await HttpContext.SignInAsync(AuthSchemes.Session, result.Principal);
-        return Redirect($"{WebUrl}/login");
+
+        string destination = result.IsNewUser ? $"{WebUrl}/login?nuevo=1" : $"{WebUrl}/login";
+        return Redirect(destination);
     }
 
     [HttpGet("me")]
     [Authorize]
-    public IActionResult Me()
+    public async Task<IActionResult> Me()
     {
-        CurrentUserDto user = authService.GetCurrentUser(User);
-        return Ok(user);
+        CurrentUserDto? user = await authService.GetCurrentUserAsync(User);
+        return user is null ? Unauthorized() : Ok(user);
     }
 
     [HttpPost("logout")]
@@ -61,5 +63,13 @@ public class AuthController(IAuthService authService, IConfiguration config) : C
     {
         await HttpContext.SignOutAsync(AuthSchemes.Session);
         return NoContent();
+    }
+
+    [HttpPut("me/phone")]
+    [Authorize]
+    public async Task<IActionResult> UpdatePhone(UpdatePhoneDto request)
+    {
+        bool updated = await authService.UpdatePhoneAsync(User, request.PhoneNumber);
+        return updated ? NoContent() : BadRequest(new { message = "No se pudo guardar el teléfono." });
     }
 }

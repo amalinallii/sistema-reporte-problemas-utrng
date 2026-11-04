@@ -6,6 +6,6 @@ namespace Api.Services.Contracts;
 public interface IAuthService
 {
     Task<GoogleLoginResult> SignInWithGoogleAsync(ClaimsPrincipal googlePrincipal);
-
-    CurrentUserDto GetCurrentUser(ClaimsPrincipal principal);
+    Task<CurrentUserDto?> GetCurrentUserAsync(ClaimsPrincipal principal);
+    Task<bool> UpdatePhoneAsync(ClaimsPrincipal principal, string? phoneNumber);
 }

@@ -1,0 +1,99 @@
+@page "/perfil"
+@using MyApp.Components
+
+<PageTitle>Mi perfil · UTRNG Incidencias</PageTitle>
+
+<div class="perfil">
+    @if (cargando)
+    {
+        <p>Cargando...</p>
+    }
+    else if (usuario is null)
+    {
+        <p class="error-message">No se pudieron cargar tus datos. Intenta de nuevo.</p>
+    }
+    else
+    {
+        <section class="card">
+            <div class="card__body">
+                <header class="perfil__cabecera">
+                    <div class="perfil__avatar" aria-hidden="true">
+                        @Iniciales
+                        <span class="perfil__verificado" title="Cuenta verificada con Google">✓</span>
+                    </div>
+                    <div class="perfil__identidad">
+                        <h1 class="perfil__nombre">@NombreVisible</h1>
+                        <span class="perfil__rol">
+                            <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg>
+                            @Rol
+                        </span>
+                    </div>
+                </header>
+
+                <div class="perfil__fila">
+                    <div class="perfil__contenido">
+                        <span class="perfil__etiqueta">
+                            Correo electrónico oficial
+                            <span class="perfil__candado" title="No se puede editar">
+                                <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                            </span>
+                        </span>
+                        <span class="perfil__valor">@usuario.Email</span>
+                    </div>
+                </div>
+
+                               <div class="perfil__fila">
+                    <div class="perfil__contenido">
+                        <span class="perfil__etiqueta">Teléfono</span>
+                        @if (editandoTelefono)
+                        {
+                            <input class="perfil__input" type="tel" maxlength="20" placeholder="Ej. 733 123 4567"
+                                   aria-label="Teléfono" @bind="telefonoEditado" @bind:event="oninput" />
+                        }
+                        else
+                        {
+                            <span class="perfil__valor">@Telefono</span>
+                        }
+                        @if (errorTelefono is not null)
+                        {
+                            <span class="perfil__error" role="alert">@errorTelefono</span>
+                        }
+                    </div>
+
+                    @if (editandoTelefono)
+                    {
+                        <div class="perfil__botones">
+                            <button type="button" class="btn btn-primary btn-sm" disabled="@guardandoTelefono"
+                                    @onclick="GuardarTelefonoAsync">Guardar</button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" disabled="@guardandoTelefono"
+                                    @onclick="CancelarTelefono">Cancelar</button>
+                        </div>
+                    }
+                    else
+                    {
+                        <button type="button" class="perfil__icono-btn" title="Editar teléfono"
+                                aria-label="Editar teléfono" @onclick="EditarTelefono">
+                            <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>
+                        </button>
+                    }
+                </div>
+
+                <div class="perfil__fila perfil__fila--linea">
+                    <div class="perfil__contenido">
+                           <span class="perfil__etiqueta">
+                            Fecha de alta en el sistema
+                            <span class="perfil__candado" title="No se puede editar">
+                                <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                            </span>
+                        </span>
+                        <span class="perfil__valor">@FechaAlta</span>
+                    </div>
+              
+                  
+                </div>
+                  <LogoutButton />
+            </div>
+            
+       </section>
+    }
+</div>

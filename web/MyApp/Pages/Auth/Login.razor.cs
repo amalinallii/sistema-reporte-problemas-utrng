@@ -8,16 +8,22 @@ namespace MyApp.Pages.Auth;
 
 public partial class Login
 {
-    [Inject] private IAuthClientService AuthClient { get; set; } = default!;
-    [Inject] private AuthenticationStateProvider AuthState { get; set; } = default!;
-    [Inject] private NavigationManager Nav { get; set; } = default!;
+    [Inject]
+    private IAuthClientService AuthClient { get; set; } = default!;
+    [Inject]
+    private AuthenticationStateProvider AuthState { get; set; } = default!;
+    [Inject]
+    private NavigationManager Nav { get; set; } = default!;
 
     [Parameter, SupplyParameterFromQuery(Name = "error")]
     public string? ErrorCode { get; set; }
 
-    private bool modoRegistro;
+    [Parameter, SupplyParameterFromQuery(Name = "nuevo")]
+    public string? Nuevo { get; set; }
 
-    public string GoogleUrl => AuthClient.GoogleLoginUrl;
+    private bool cuentaCreada;
+
+    private string GoogleUrl => AuthClient.GoogleLoginUrl;
 
     private string? MensajeError => ErrorCode switch
     {
@@ -32,19 +38,18 @@ public partial class Login
         AuthenticationState state = await AuthState.GetAuthenticationStateAsync();
         string? role = state.User.FindFirst(ClaimTypes.Role)?.Value;
 
-        if (state.User.Identity?.IsAuthenticated == true && role is not null)
+        if (state.User.Identity?.IsAuthenticated != true || role is null)
         {
-            Nav.NavigateTo(Roles.HomeFor(role), replace: true);
+            return;
         }
-    }
 
-    private void MostrarAcceso()
-    {
-        modoRegistro = false;
-    }
+        if (Nuevo == "1")
+        {
+            cuentaCreada = true;
+            StateHasChanged();
+            await Task.Delay(2500);
+        }
 
-    private void MostrarRegistro()
-    {
-        modoRegistro = true;
+        Nav.NavigateTo(Roles.HomeFor(role), replace: true);
     }
 }
