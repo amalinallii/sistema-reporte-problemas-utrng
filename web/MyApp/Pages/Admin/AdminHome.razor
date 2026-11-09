@@ -1,8 +1,120 @@
 @page "/admin"
-@using MyApp.Components
+@using MyApp.Components.UI
+@using MyApp.Models
+@using MyApp.Services
+@implements IAsyncDisposable
 
-<PageTitle>Administración · UTRNG Incidencias</PageTitle>
+<PageTitle>Administración</PageTitle>
 
-<h1>Panel de administración</h1>
-<p>Inicio del administrador. Pantalla temporal hasta que se construya el dashboard.</p>
-<LogoutButton/>
+<div class="admin-page">
+    <SectionHeader Title="Administración" Icon="UiIcon.Settings" Level="1" />
+
+    @if (loadError is not null)
+    {
+        <p class="error-message">@loadError</p>
+    }
+
+    <section class="admin-section">
+        <div class="admin-section__heading">
+            <span class="admin-section__icon"><Icon Name="UiIcon.User" Size="20" /></span>
+            <h2 class="admin-section__title">Usuarios</h2>
+            <span class="admin-section__line" aria-hidden="true"></span>
+        </div>
+
+        <Card>
+            <Header>
+                <SectionHeader Title="Especialidades" Icon="UiIcon.Building" Level="2" Count="@specialties.Count" />
+            </Header>
+            <ChildContent>
+                <DataTable TItem="SpecialtyModel" Items="specialties" Columns="specialtyColumns" EmptyText="Sin especialidades">
+                    <RowTemplate Context="item">
+                        <td>@item.Name</td>
+                        <td>@item.Description</td>
+                        <td>@(item.Active ? "Sí" : "No")</td>
+                    </RowTemplate>
+                </DataTable>
+            </ChildContent>
+        </Card>
+    </section>
+
+    <section class="admin-section">
+        <div class="admin-section__heading">
+            <span class="admin-section__icon"><Icon Name="UiIcon.Tool" Size="20" /></span>
+            <h2 class="admin-section__title">Reportes</h2>
+            <span class="admin-section__line" aria-hidden="true"></span>
+        </div>
+
+        <Card>
+            <Header>
+                <SectionHeader Title="Lista de reportes" Icon="UiIcon.List" Level="2" Count="@reports.Count" />
+            </Header>
+            <ChildContent>
+                <DataTable TItem="ReportModel" Items="reports" Columns="reportColumns" EmptyText="Sin reportes">
+                    <RowTemplate Context="item">
+                        <td class="ui-table__code">#@item.TicketNumber</td>
+                        <td>@item.ProblemTypeName</td>
+                        <td>@item.SpecialtyName</td>
+                        <td><Badge Variant="StatusVariant(item.Status)">@StatusText(item.Status)</Badge></td>
+                        <td><Badge Variant="PriorityVariant(item.Priority)">@PriorityText(item.Priority)</Badge></td>
+                        <td>@item.CreatedAt.ToLocalTime().ToString("g")</td>
+                    </RowTemplate>
+                </DataTable>
+            </ChildContent>
+        </Card>
+
+        <div class="admin-section__grid">
+            <Card>
+                <Header>
+                    <SectionHeader Title="Tipos de problema" Icon="UiIcon.List" Level="2" Count="@problemTypes.Count" />
+                </Header>
+                <ChildContent>
+                    <DataTable TItem="ProblemTypeModel" Items="problemTypes" Columns="problemTypeColumns" EmptyText="Sin tipos de problema">
+                        <RowTemplate Context="item">
+                            <td>@item.Name</td>
+                            <td>@item.SpecialtyName</td>
+                            <td class="ui-table__end">@item.DefaultPriority</td>
+                        </RowTemplate>
+                    </DataTable>
+                </ChildContent>
+            </Card>
+
+            <div class="admin-section__wide">
+                <Card>
+                    <Header>
+                        <SectionHeader Title="Ubicaciones" Icon="UiIcon.Pin" Level="2" Count="@locations.Count" />
+                    </Header>
+                    <ChildContent>
+                        @if (isLoading)
+                        {
+                            <p class="admin-map__hint">Cargando ubicaciones…</p>
+                        }
+                        else
+                        {
+                            <div id="@MapContainerId" class="admin-map__canvas"></div>
+
+                            @if (mapError is not null)
+                            {
+                                <p class="error-message">@mapError</p>
+                            }
+                            else if (locationsWithCoordinates.Count == 0)
+                            {
+                                <p class="admin-map__hint">Todavía no hay ubicaciones con coordenadas para mostrar en el mapa.</p>
+                            }
+                            else
+                            {
+                                <p class="admin-map__hint">
+                                    @locationsWithCoordinates.Count de @locations.Count ubicaciones tienen coordenadas.
+                                </p>
+                            }
+
+                            @if (locations.Count > locationsWithCoordinates.Count)
+                            {
+                                <p class="admin-map__hint">Las ubicaciones sin coordenadas no se muestran en el mapa.</p>
+                            }
+                        }
+                    </ChildContent>
+                </Card>
+            </div>
+        </div>
+    </section>
+</div>

@@ -1,0 +1,118 @@
+/*
+ * Tabla de datos. Estilo alineado con el dashboard de supervision.
+ * Sin efecto hover en las filas.
+ */
+
+.ui-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.ui-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: Inter, Roboto, -apple-system, "Segoe UI", sans-serif;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+}
+
+.ui-table__caption {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.ui-table thead tr {
+    background-color: var(--color-surface-subtle);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.ui-table th {
+    padding: 0.75rem 1rem;
+    color: var(--color-text-secondary);
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1rem;
+    text-align: left;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+}
+
+.ui-table td,
+.ui-table ::deep td {
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid var(--color-border);
+    vertical-align: middle;
+    color: var(--color-text);
+}
+
+.ui-table tbody {
+    border-top: none;
+}
+
+.ui-table tbody tr {
+    background-color: var(--color-surface);
+}
+
+.ui-table th.ui-table__end,
+.ui-table ::deep .ui-table__end {
+    text-align: right;
+}
+
+.ui-table ::deep .ui-table__code {
+    color: var(--color-text-secondary);
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 0.75rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.ui-table__empty {
+    color: var(--color-text-secondary);
+    text-align: center;
+    padding: 1rem;
+}
+
+/* Paginacion */
+.ui-table__pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 1rem;
+    border-top: 1px solid var(--color-border);
+    font-size: 0.75rem;
+    color: var(--color-text-secondary);
+}
+
+.ui-table__pager-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.ui-table__pager-actions button {
+    padding: 0.25rem 0.625rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: 0.75rem;
+    cursor: pointer;
+}
+
+.ui-table__pager-actions button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.ui-table__pager-page--active {
+    background: var(--color-primary);
+    color: #ffffff;
+    border-color: var(--color-primary);
+}

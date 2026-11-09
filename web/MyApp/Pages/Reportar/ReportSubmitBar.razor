@@ -1,0 +1,17 @@
+<div class="ui-report-submit">
+  <Button Icon="UiIcon.Send"
+          OnClick="OnSubmit"
+          Disabled="@Saving">
+    @(Saving ? "Guardando..." : "Registrar Reporte de Incidencia")
+  </Button>
+
+  @if (SavingMessage is not null)
+  {
+    <span class="ui-report-submit__status" role="status">@SavingMessage</span>
+  }
+
+  @if (FormError is not null)
+  {
+    <p class="ui-report-submit__error" role="alert">@FormError</p>
+  }
+</div>

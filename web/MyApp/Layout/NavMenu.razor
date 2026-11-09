@@ -1,53 +1,65 @@
 @* Barra de navegacion propia. El estado de apertura lo controla MainLayout
-   y se cierra al elegir un destino. *@
-<nav id="app-nav" class="app-nav" aria-label="Navegación principal">
-    <div class="app-nav__header">
-        <a class="app-nav__brand" href="">MyApp</a>
-        <button class="app-nav__close"
-                type="button"
-                title="Cerrar menú"
-                aria-label="Cerrar menú"
-                @onclick="CloseAsync">
-            <Icon Name="UiIcon.Close" Size="18" />
-        </button>
-    </div>
+   y se cierra al elegir un destino en telefono. *@
+<nav id="app-nav" class="app-nav @(Collapsed ? "app-nav--collapsed" : null)" aria-label="Navegación principal">
+    @if (!Collapsed)
+    {
+        <div class="app-nav__header">
+            <img class="app-nav__logo" src="img/logo-utrng.png" alt="Logo UTRNG" />
+            <AuthorizeView>
+                <Authorized Context="auth">
+                    <a class="app-nav__brand" href="@HomeHref(auth.User)">MyApp</a>
+                </Authorized>
+                <NotAuthorized>
+                    <a class="app-nav__brand" href="">MyApp</a>
+                </NotAuthorized>
+            </AuthorizeView>
+
+            <button class="app-nav__close"
+                    type="button"
+                    title="Cerrar menú"
+                    aria-label="Cerrar menú"
+                    @onclick="CloseAsync">
+                <Icon Name="UiIcon.Close" Size="18" />
+            </button>
+        </div>
+    }
 
     <div class="app-nav__list">
-        <div class="app-nav__item" @onclick="CloseAsync">
-            <NavLink href="" Match="NavLinkMatch.All">
-                <Icon Name="UiIcon.Home" Size="18" />
-                <span>Home</span>
-            </NavLink>
-        </div>
-        <div class="app-nav__item" @onclick="CloseAsync">
-            <NavLink href="mapa">
-                <Icon Name="UiIcon.Pin" Size="18" />
-                <span>Mapa</span>
-            </NavLink>
-        </div>
-        <div class="app-nav__item" @onclick="CloseAsync">
-            <NavLink href="reportar">
-                <Icon Name="UiIcon.Send" Size="18" />
-                <span>Reportar</span>
-            </NavLink>
-        </div>
         <AuthorizeView>
-            <Authorized>
-                <div class="app-nav__item" @onclick="CloseAsync">
-                    <NavLink href="perfil">
-                        <Icon Name="UiIcon.User" Size="18" />
-                        <span>Mi perfil</span>
-                    </NavLink>
-                </div>
+            <Authorized Context="auth">
+                @foreach (var item in NavigationCatalog.For(auth.User))
+                {
+                    <div class="app-nav__item" @onclick="CloseAsync">
+                        <NavLink href="@item.Href"
+                                 Match="@(item.Href.Length == 0 ? NavLinkMatch.All : NavLinkMatch.Prefix)"
+                                 title="@(Collapsed ? item.Label : null)"
+                                 aria-label="@(Collapsed ? item.Label : null)">
+                            <Icon Name="@item.Icon" Size="18" />
+                            @if (!Collapsed)
+                            {
+                                <span>@item.Label</span>
+                            }
+                        </NavLink>
+                    </div>
+                }
             </Authorized>
+            <NotAuthorized>
+                @foreach (var item in NavigationCatalog.For(null))
+                {
+                    <div class="app-nav__item" @onclick="CloseAsync">
+                        <NavLink href="@item.Href"
+                                 Match="@(item.Href.Length == 0 ? NavLinkMatch.All : NavLinkMatch.Prefix)"
+                                 title="@(Collapsed ? item.Label : null)"
+                                 aria-label="@(Collapsed ? item.Label : null)">
+                            <Icon Name="@item.Icon" Size="18" />
+                            @if (!Collapsed)
+                            {
+                                <span>@item.Label</span>
+                            }
+                        </NavLink>
+                    </div>
+                }
+            </NotAuthorized>
         </AuthorizeView>
     </div>
 </nav>
-
-@code {
-    /// <summary>Se dispara cuando el usuario elige un destino o cierra el menu.</summary>
-    [Parameter]
-    public EventCallback OnClose { get; set; }
-
-    private Task CloseAsync() => OnClose.InvokeAsync();
-}

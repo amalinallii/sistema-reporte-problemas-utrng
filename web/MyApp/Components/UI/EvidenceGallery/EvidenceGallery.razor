@@ -16,7 +16,7 @@
                 @if (item.Icon is UiIcon icon)
                 {
                     <span class="ui-evidence-tile__icon">
-                        <Icon Name="icon" Size="14" />
+                        <Icon Name="@icon" Size="14" />
                     </span>
                 }
 
@@ -28,9 +28,3 @@
         </li>
     }
 </ul>
-
-@code {
-    /// <summary>Evidencias a mostrar.</summary>
-    [Parameter]
-    public IReadOnlyList<EvidenceItem> Items { get; set; } = [];
-}

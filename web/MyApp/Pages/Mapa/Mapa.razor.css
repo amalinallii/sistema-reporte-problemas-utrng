@@ -1,0 +1,10 @@
+.map-page__error {
+  margin: 0 0 var(--space-3);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--color-danger-text);
+}
+
+.map-page__canvas {
+  margin-bottom: var(--space-4);
+}

@@ -1,0 +1,21 @@
+@page "/mapa"
+
+<PageTitle>Mapa</PageTitle>
+
+<SectionHeader Title="Mapa" Icon="UiIcon.Pin" Level="1" />
+
+@if (errorMessage is not null)
+{
+  <p class="map-page__error" role="alert">@errorMessage</p>
+}
+
+<div class="map-page__canvas">
+  <MapCanvas Markers="markers"
+             SelectedPoint="pendingPoint"
+             Interactive="true"
+             PointSelected="OnMapClicked"
+             MarkerTitle="Nuevo punto"
+             Height="480px" />
+</div>
+
+<LocationForm @bind-Point="pendingPoint" OnCreated="OnLocationCreated" />

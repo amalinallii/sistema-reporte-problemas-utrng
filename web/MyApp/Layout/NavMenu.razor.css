@@ -20,19 +20,26 @@
     gap: var(--space-3);
     min-height: var(--header-height);
     padding-inline: var(--space-3);
+    border-bottom: 1px solid var(--color-border);
     background-color: var(--color-nav-header-bg);
+}
+
+.app-nav__logo {
+    height: 2rem;
+    width: auto;
+    object-fit: contain;
 }
 
 .app-nav__brand {
     font-size: 1.1rem;
     font-weight: 600;
-    color: #fff;
+    color: var(--color-primary);
     text-decoration: none;
     white-space: nowrap;
 }
 
 .app-nav__brand:hover {
-    color: #fff;
+    color: var(--color-secondary);
     text-decoration: none;
 }
 
@@ -44,15 +51,15 @@
     width: 2.25rem;
     height: 2.25rem;
     padding: 0;
-    border: 1px solid rgba(255, 255, 255, 0.25);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius);
-    background-color: rgba(255, 255, 255, 0.1);
-    color: #fff;
+    background-color: #ffffff;
+    color: #000000;
     cursor: pointer;
 }
 
 .app-nav__close:hover {
-    background-color: rgba(255, 255, 255, 0.2);
+    background-color: var(--color-surface-alt);
 }
 
 .app-nav__list {
@@ -60,6 +67,26 @@
     flex-direction: column;
     gap: var(--space-1);
     padding: var(--space-4) var(--space-3);
+}
+
+/*
+ * Modo colapsado: el componente no renderiza el texto, asi que aqui solo
+ * queda centrar los iconos. No necesita ::deep desde el layout padre ni
+ * !important.
+ */
+.app-nav--collapsed .app-nav__list {
+    align-items: center;
+    padding: var(--space-4) 0;
+}
+
+.app-nav--collapsed .app-nav__item {
+    width: 100%;
+}
+
+.app-nav--collapsed .app-nav__item ::deep a {
+    justify-content: center;
+    gap: 0;
+    padding-inline: 0;
 }
 
 .app-nav__item {
@@ -80,16 +107,17 @@
 
 .app-nav__item ::deep a.active {
     background-color: var(--color-nav-link-active-bg);
-    color: #fff;
+    color: var(--color-primary);
+    font-weight: 600;
 }
 
 .app-nav__item ::deep a:hover {
     background-color: var(--color-nav-link-hover-bg);
-    color: #fff;
+    color: var(--color-primary);
 }
 
 @media (min-width: 641px) {
-    /* En pantallas anchas la barra esta siempre visible. */
+    /* En pantallas anchas se oculta el boton de cerrar. */
     .app-nav__close {
         display: none;
     }

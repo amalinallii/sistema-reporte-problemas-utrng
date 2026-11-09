@@ -1,0 +1,37 @@
+@using MyApp.Helpers
+
+<Card>
+  <ChildContent>
+    <SectionHeader Level="2" Icon="UiIcon.Pin" Title="1. Ubicación del Incidente">
+      <Actions>
+        <Badge Variant="BadgeVariant.Warning">Obligatorio</Badge>
+      </Actions>
+    </SectionHeader>
+
+    <div class="ui-report-location__form">
+      <Select Id="report-location"
+              Label="Edificio o área del campus"
+              Placeholder="Seleccione el edificio..."
+              Value="@SelectedLocation"
+              ValueChanged="SelectedLocationChanged"
+              Options="LocationOptions"
+              Disabled="@Loading"
+              ErrorText="@LocationError"
+              Required="true" />
+
+      <div class="ui-report-location__field">
+        <span class="ui-report-location__label">Tipo de Área</span>
+        <div class="ui-report-location__readonly @(SelectedLocationModel is null ? "ui-report-location__readonly--empty" : null)">
+          @(SelectedLocationModel is null
+            ? "Se completa al elegir el edificio"
+            : LocationFormatting.FormatAreaType(SelectedLocationModel.AreaType))
+        </div>
+      </div>
+
+      <LocationPicker Position="Position"
+                      PositionChanged="PositionChanged"
+                      Disabled="@Disabled"
+                      Hint="La ubicación exacta es una referencia visual; el reporte se asocia al edificio o área seleccionada." />
+    </div>
+  </ChildContent>
+</Card>

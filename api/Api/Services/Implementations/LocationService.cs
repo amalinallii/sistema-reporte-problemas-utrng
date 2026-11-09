@@ -1,4 +1,5 @@
-﻿using Api.Common.Pagination;
+using Api.Common.Errors;
+using Api.Common.Pagination;
 using Api.DTOs;
 using Api.Mappings;
 using Api.Repositories.Contracts;
@@ -51,5 +52,14 @@ public class LocationService : ILocationService
         await repository.AddAsync(location, cancellationToken);
 
         return mapper.ToDto(location);
+    }
+
+    public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        var deleted = await repository.DeleteAsync(id, cancellationToken);
+        if (!deleted)
+        {
+            throw ApiException.NotFound();
+        }
     }
 }

@@ -1,0 +1,31 @@
+@using MyApp.Models
+
+<Card>
+  <ChildContent>
+    <SectionHeader Level="2" Icon="UiIcon.Camera" Title="3. Evidencia Fotográfica">
+      <Actions>
+        <Badge Variant="BadgeVariant.Danger">Obligatoria</Badge>
+      </Actions>
+    </SectionHeader>
+
+    <div class="ui-report-evidence__form">
+      <p class="ui-report-evidence__hint">
+        Adjunta una o varias fotos para validar el estado de la instalación antes de enviar la cuadrilla.
+      </p>
+
+      <PhotoPicker Photos="Photos"
+                   PhotosChanged="PhotosChanged"
+                   Multiple="true"
+                   MaxFiles="@ReportLimits.MaxPhotos"
+                   MaxFileSizeBytes="@ReportLimits.MaxPhotoBytes"
+                   MaxTotalBytes="@ReportLimits.MaxPhotoTotalBytes"
+                   Disabled="@Disabled"
+                   Label="Fotos de la avería" />
+
+      @if (PhotoError is not null)
+      {
+        <p class="ui-report-evidence__error" id="report-photo-error" role="alert">@PhotoError</p>
+      }
+    </div>
+  </ChildContent>
+</Card>

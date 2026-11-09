@@ -10,6 +10,6 @@ public enum ActionTypeEnum
     Reassignment = 2,
     Cancellation = 3,
     Comment = 4,
-    PriorityChange = 5
-
+    PriorityChange = 5,
+    Created = 6
 }

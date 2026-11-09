@@ -1,0 +1,48 @@
+@namespace MyApp.Components.UI
+@inherits InputBase<string>
+@*
+    Area de texto. Hereda de InputBase<string>, igual que Input, para funcionar
+    dentro de un EditForm y tambien suelto. Muestra el contador de caracteres
+    cuando ShowCounter esta activo y usa MinLength para marcar el minimo.
+*@
+
+<div class="ui-textarea">
+    @if (!string.IsNullOrWhiteSpace(Label) || ShowCounter)
+    {
+        <div class="ui-textarea__header">
+            @if (!string.IsNullOrWhiteSpace(Label))
+            {
+                <label class="ui-textarea__label" for="@FieldId">@Label</label>
+            }
+            @if (ShowCounter)
+            {
+                <span class="ui-textarea__counter @(CounterIsValid ? "ui-textarea__counter--ok" : null)">
+                    @CounterText
+                </span>
+            }
+        </div>
+    }
+
+    <textarea id="@FieldId"
+              class="ui-textarea__control"
+              rows="@Rows"
+              placeholder="@Placeholder"
+              disabled="@Disabled"
+              required="@Required"
+              maxlength="@MaxLength"
+              aria-invalid="@AriaInvalid"
+              aria-describedby="@DescribedBy"
+              @bind="CurrentValue"
+              @bind:event="oninput"
+              @onblur="HandleBlur"
+              @attributes="AdditionalAttributes"></textarea>
+
+    @if (!string.IsNullOrWhiteSpace(Hint))
+    {
+        <span class="ui-textarea__hint" id="@($"{FieldId}-hint")">@Hint</span>
+    }
+    @if (DisplayError is not null)
+    {
+        <span class="ui-textarea__error" id="@($"{FieldId}-error")">@DisplayError</span>
+    }
+</div>

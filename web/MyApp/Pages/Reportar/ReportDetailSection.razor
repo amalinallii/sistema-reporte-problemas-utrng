@@ -1,0 +1,38 @@
+@using MyApp.Models
+
+<Card>
+  <ChildContent>
+    <SectionHeader Level="2" Icon="UiIcon.Tool" Title="2. Detalle de la Avería">
+      <Actions>
+        <Badge Variant="BadgeVariant.Warning">Requerido</Badge>
+      </Actions>
+    </SectionHeader>
+
+    <div class="ui-report-detail__form">
+      <Select Id="report-problem"
+              Label="Categoría del Problema"
+              Placeholder="Seleccione la categoría..."
+              Value="@ProblemTypeValue"
+              ValueChanged="ProblemTypeChanged"
+              Groups="ProblemTypeGroups"
+              Disabled="@Disabled"
+              ErrorText="@ProblemError"
+              Required="true" />
+
+      <TextArea Id="report-description"
+                Label="Descripción Detallada"
+                Placeholder="Especifique el síntoma exacto, la ubicación precisa y la gravedad aparente del daño..."
+                Rows="4"
+                MinLength="@ReportLimits.DescriptionMinLength"
+                MaxLength="@ReportLimits.DescriptionMaxLength"
+                ShowCounter="true"
+                Required="true"
+                Value="@Description"
+                ValueExpression="@(() => Description)"
+                ValueChanged="DescriptionChanged"
+                OnBlur="DescriptionBlur"
+                ErrorText="@DescriptionError"
+                Hint="Describe elementos observables para el equipo de mantenimiento." />
+    </div>
+  </ChildContent>
+</Card>

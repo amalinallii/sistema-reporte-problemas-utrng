@@ -17,6 +17,12 @@ builder.Services.AddScoped(sp => new HttpClient(new CookieCredentialsHandler { I
 });
 builder.Services.AddScoped<LocationApiService>();
 builder.Services.AddScoped<ProblemTypeApiService>();
+builder.Services.AddScoped<SpecialtyApiService>();
+builder.Services.AddScoped<NotificationApiService>();
+builder.Services.AddScoped<ReportPhotoApiService>();
+builder.Services.AddScoped<MediaApiService>();
+builder.Services.AddScoped<ReportApiService>();
+builder.Services.AddScoped<ReportSubmissionService>();
 builder.Services.AddScoped<ValidationService>();
 builder.Services.AddScoped<GoogleMapsService>();
 builder.Services.AddScoped<GeolocationService>();

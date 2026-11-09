@@ -1,0 +1,58 @@
+@namespace MyApp.Components.UI
+@typeparam TItem
+@*
+    Tabla para listas largas del panel de administracion. Generica: no sabe
+    que es una incidencia. Las columnas entran por Columns y cada fila la
+    pinta RowTemplate con sus propios <td>. Para un codigo o folio, usar
+    class="ui-table__code"; para alinear a la derecha, "ui-table__end".
+*@
+<div class="ui-table-wrap">
+    <table class="ui-table">
+        @if (!string.IsNullOrWhiteSpace(Caption))
+        {
+            <caption class="ui-table__caption">@Caption</caption>
+        }
+        <thead>
+            <tr>
+                @foreach (var column in Columns)
+                {
+                    <th scope="col"
+                        class="@(column.AlignEnd ? "ui-table__end" : null)"
+                        style="@(column.Width is null ? null : $"width:{column.Width}")">
+                        @column.Header
+                    </th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @if (Items.Count == 0)
+            {
+                <tr>
+                    <td class="ui-table__empty" colspan="@Math.Max(Columns.Count, 1)">@EmptyText</td>
+                </tr>
+            }
+            else if (RowTemplate is not null)
+            {
+                @foreach (var item in Items)
+                {
+                    <tr>@RowTemplate(item)</tr>
+                }
+            }
+        </tbody>
+    </table>
+
+    @if (Paginated)
+    {
+        <div class="ui-table__pager">
+            <span>Mostrando @Items.Count de @TotalCount registros</span>
+            <div class="ui-table__pager-actions">
+                <button type="button" disabled="@(CurrentPage <= 1)" @onclick="() => ChangePage(CurrentPage - 1)">Anterior</button>
+                @for (var page = 1; page <= TotalPages; page++)
+                {
+                    <button type="button" class="@(page == CurrentPage ? "ui-table__pager-page--active" : null)" @onclick="() => ChangePage(page)">@(page)</button>
+                }
+                <button type="button" disabled="@(CurrentPage >= TotalPages)" @onclick="() => ChangePage(CurrentPage + 1)">Siguiente</button>
+            </div>
+        </div>
+    }
+</div>

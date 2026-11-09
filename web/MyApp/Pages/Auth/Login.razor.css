@@ -256,3 +256,44 @@
   line-height: 1.25rem;
   color: var(--login-meta);
 }
+
+.dev-access {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px dashed var(--login-border-strong);
+}
+
+.dev-access__eyebrow {
+  margin: 0 0 .25rem;
+  font-size: .6875rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--login-meta);
+}
+
+.dev-access__title {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 700;
+  color: var(--login-primary);
+}
+
+.dev-access__hint {
+  margin: .25rem 0 0;
+  font-size: .8125rem;
+  line-height: 1.25rem;
+  color: var(--login-meta);
+}
+
+.dev-access__options {
+  display: grid;
+  gap: .5rem;
+  margin-top: .75rem;
+}
+
+.dev-access ::deep .dev-access__button {
+  justify-content: flex-start;
+  width: 100%;
+}

@@ -1,48 +1,19 @@
 @implements IDisposable
 @using Microsoft.AspNetCore.Components.Routing
-@inject NavigationManager Nav
 
-@* Menu inferior para telefono. Es solo presentacion: todavia no filtra por
-   rol ni consulta la sesion. Cuando se agregue autorizacion, esta lista es el
-   punto donde se eligen los elementos permitidos. *@
+@* Menu inferior para telefono. Comparte el catalogo de navegacion con el
+   sidebar y muestra los destinos permitidos para el rol de la sesion. *@
 <div class="mobile-nav">
-    <BottomNavigation Items="items"
-                      HighlightIndex="2"
-                      AriaLabel="Navegación principal" />
+    <AuthorizeView>
+        <Authorized Context="auth">
+            <BottomNavigation Items="BuildItems(auth.User)"
+                              HighlightIndex="HighlightIndexFor(auth.User)"
+                              AriaLabel="Navegación principal" />
+        </Authorized>
+        <NotAuthorized>
+            <BottomNavigation Items="BuildItems(null)"
+                              HighlightIndex="HighlightIndexFor(null)"
+                              AriaLabel="Navegación principal" />
+        </NotAuthorized>
+    </AuthorizeView>
 </div>
-
-@code {
-    private IReadOnlyList<BottomNavigationItem> items =>
-    [
-        new() { Label = "Inicio", Icon = UiIcon.Home, Href = "", Active = IsActive("") },
-        new() { Label = "Mis Reportes", Icon = UiIcon.List },
-        new() { Label = "Reportar", Icon = UiIcon.Plus, Href = "reportar", Active = IsActive("reportar"), AriaLabel = "Crear nuevo reporte" },
-        new() { Label = "Ajustes", Icon = UiIcon.Tool },
-        new() { Label = "Perfil", Icon = UiIcon.User, Href = "perfil", Active = IsActive("perfil") },
-    ];
-
-    protected override void OnInitialized()
-    {
-        Nav.LocationChanged += OnLocationChanged;
-    }
-
-    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
-    {
-        InvokeAsync(StateHasChanged);
-    }
-
-  
-    private bool IsActive(string route)
-    {
-        string path = Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].TrimEnd('/');
-
-        return route.Length == 0
-            ? path.Length == 0
-            : path.StartsWith(route, StringComparison.OrdinalIgnoreCase);
-    }
-
-    public void Dispose()
-    {
-        Nav.LocationChanged -= OnLocationChanged;
-    }
-}

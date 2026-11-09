@@ -21,26 +21,3 @@
         </div>
     }
 </div>
-
-@code {
-    /// <summary>Contenido de la cabecera.</summary>
-    [Parameter]
-    public RenderFragment? Header { get; set; }
-
-    /// <summary>Contenido del pie.</summary>
-    [Parameter]
-    public RenderFragment? Footer { get; set; }
-
-    /// <summary>Contenido principal.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
-
-    /// <summary>
-    /// Quita el padding de la tarjeta. Util cuando el contenido ya trae el
-    /// suyo, por ejemplo una galeria de imagenes a sangre.
-    /// </summary>
-    [Parameter]
-    public bool Flush { get; set; }
-
-    private string CssClass => Flush ? "ui-card ui-card--flush" : "ui-card";
-}

@@ -22,4 +22,10 @@ public class ProblemTypeRepository : IProblemTypeRepository
             .OrderBy(problemType => problemType.Specialty.Name)
             .ThenBy(problemType => problemType.Name)
             .ToListAsync(cancellationToken);
+
+    public Task<ProblemType?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+        => dbContext.ProblemTypes
+            .AsNoTracking()
+            .Include(problemType => problemType.Specialty)
+            .FirstOrDefaultAsync(problemType => problemType.Id == id, cancellationToken);
 }

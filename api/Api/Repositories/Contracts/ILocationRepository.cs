@@ -14,4 +14,6 @@ public interface ILocationRepository
     Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken = default);
 
     Task<Guid> AddAsync(Location location, CancellationToken cancellationToken = default);
+
+    Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default);
 }

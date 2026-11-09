@@ -83,6 +83,12 @@ var googleClientSecret = builder.Configuration["Authentication:Google:ClientSecr
 var webUrl = (builder.Configuration["Web:BaseUrl"]
     ?? throw new InvalidOperationException("Falta Web:BaseUrl en appsettings.json.")).TrimEnd('/');
 
+// En desarrollo la web y la API corren sobre HTTP; en produccion la cookie
+// solo debe viajar por HTTPS.
+var cookieSecurePolicy = builder.Environment.IsDevelopment()
+    ? CookieSecurePolicy.SameAsRequest
+    : CookieSecurePolicy.Always;
+
 builder.Services
     .AddAuthentication(options =>
     {
@@ -96,7 +102,7 @@ builder.Services
     {
         options.Cookie.Name = "utrng.session";
         options.Cookie.HttpOnly = true;
-        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+        options.Cookie.SecurePolicy = cookieSecurePolicy;
         options.Cookie.SameSite = SameSiteMode.Lax;
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
         options.SlidingExpiration = true;
@@ -132,7 +138,7 @@ builder.Services
     {
         options.Cookie.Name = "utrng.external";
         options.Cookie.HttpOnly = true;
-        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+        options.Cookie.SecurePolicy = cookieSecurePolicy;
         options.ExpireTimeSpan = TimeSpan.FromMinutes(5);
     })
         .AddGoogle(options =>
@@ -144,7 +150,7 @@ builder.Services
 
      
             options.CorrelationCookie.SameSite = SameSiteMode.Lax;
-            options.CorrelationCookie.SecurePolicy = CookieSecurePolicy.Always;
+            options.CorrelationCookie.SecurePolicy = cookieSecurePolicy;
 
             options.Events.OnRemoteFailure = context =>
             {
@@ -168,10 +174,28 @@ builder.Services.AddSingleton<MediaMapper>();
 builder.Services.AddScoped<IProblemTypeRepository, ProblemTypeRepository>();
 builder.Services.AddScoped<IProblemTypeService, ProblemTypeService>();
 builder.Services.AddSingleton<ProblemTypeMapper>();
+
+builder.Services.AddScoped<ISpecialtyRepository, SpecialtyRepository>();
+builder.Services.AddScoped<ISpecialtyService, SpecialtyService>();
+builder.Services.AddSingleton<SpecialtyMapper>();
+
+builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddSingleton<NotificationMapper>();
+
+builder.Services.AddScoped<IReportRepository, ReportRepository>();
+builder.Services.AddScoped<IReportService, ReportService>();
+builder.Services.AddSingleton<ReportMapper>();
+
+builder.Services.AddScoped<IReportPhotoRepository, ReportPhotoRepository>();
+builder.Services.AddScoped<IReportPhotoService, ReportPhotoService>();
+builder.Services.AddSingleton<ReportPhotoMapper>();
+
 builder.Services.AddScoped<IAuthService, AuthService>();
 
 builder.Services.Configure<MediaStorageOptions>(
     builder.Configuration.GetSection(MediaStorageOptions.SectionName));
+builder.Services.AddScoped<IMediaRepository, MediaRepository>();
 builder.Services.AddSingleton<IMediaStorage, LocalMediaStorage>();
 
 

@@ -1,0 +1,20 @@
+.ui-report-evidence__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.ui-report-evidence__hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--color-text-secondary);
+}
+
+.ui-report-evidence__error {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--color-danger-text);
+}

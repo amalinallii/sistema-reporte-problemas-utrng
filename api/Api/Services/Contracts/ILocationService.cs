@@ -12,4 +12,6 @@ public interface ILocationService
     Task<LocationDto?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
 
     Task<LocationDto> CreateAsync(CreateLocationRequest request, CancellationToken cancellationToken = default);
+
+    Task DeleteAsync(Guid id, CancellationToken cancellationToken = default);
 }

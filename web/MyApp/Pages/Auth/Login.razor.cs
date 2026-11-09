@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using MyApp.Contracts.Services;
 using MyApp.Models.Auth;
 
@@ -14,6 +15,8 @@ public partial class Login
     private AuthenticationStateProvider AuthState { get; set; } = default!;
     [Inject]
     private NavigationManager Nav { get; set; } = default!;
+    [Inject]
+    private IWebAssemblyHostEnvironment Environment { get; set; } = default!;
 
     [Parameter, SupplyParameterFromQuery(Name = "error")]
     public string? ErrorCode { get; set; }
@@ -24,6 +27,14 @@ public partial class Login
     private bool cuentaCreada;
 
     private string GoogleUrl => AuthClient.GoogleLoginUrl;
+
+    private string DevAdminLoginUrl => AuthClient.DevAdminLoginUrl;
+
+    private string DevMaintainerLoginUrl => AuthClient.DevMaintainerLoginUrl;
+
+    private string DevUserLoginUrl => AuthClient.DevUserLoginUrl;
+
+    private bool ShowDevLogin => Environment.IsDevelopment();
 
     private string? MensajeError => ErrorCode switch
     {

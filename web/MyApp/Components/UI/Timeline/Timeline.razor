@@ -29,16 +29,3 @@
         </li>
     }
 </ol>
-
-@code {
-    /// <summary>Pasos a mostrar, en orden.</summary>
-    [Parameter]
-    public IReadOnlyList<TimelineItem> Items { get; set; } = [];
-
-    private static string StateLabel(TimelineState state) => state switch
-    {
-        TimelineState.Completed => "Completado",
-        TimelineState.Current => "En curso",
-        _ => "Pendiente",
-    };
-}

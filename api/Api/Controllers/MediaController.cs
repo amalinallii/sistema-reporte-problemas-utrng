@@ -1,6 +1,7 @@
 using Api.Common.Errors;
 using Api.DTOs;
 using Api.Mappings;
+using Api.Repositories.Contracts;
 using Api.Storage;
 using Api.Storage.Contracts;
 using Microsoft.AspNetCore.Mvc;
@@ -11,12 +12,12 @@ namespace Api.Controllers;
 [Route("api/media")]
 public class MediaController : ControllerBase
 {
-    private readonly IMediaStorage storage;
+    private readonly IMediaRepository repository;
     private readonly MediaMapper mapper;
 
-    public MediaController(IMediaStorage storage, MediaMapper mapper)
+    public MediaController(IMediaRepository repository, MediaMapper mapper)
     {
-        this.storage = storage;
+        this.repository = repository;
         this.mapper = mapper;
     }
 
@@ -35,7 +36,7 @@ public class MediaController : ControllerBase
 
         await using var content = file.OpenReadStream();
 
-        var stored = await storage.SaveAsync(
+        var stored = await repository.SaveAsync(
             category,
             content,
             file.FileName,
@@ -56,7 +57,7 @@ public class MediaController : ControllerBase
             throw ApiException.BadRequest("Debes indicar la ruta del archivo.");
         }
 
-        var removed = await storage.DeleteAsync(path, cancellationToken);
+        var removed = await repository.DeleteAsync(path, cancellationToken);
 
         return removed ? NoContent() : NotFound();
     }

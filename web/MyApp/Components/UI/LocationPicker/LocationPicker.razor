@@ -1,0 +1,40 @@
+@namespace MyApp.Components.UI
+
+<div class="ui-location-picker">
+  <div class="ui-location-picker__actions">
+    <Button Variant="ButtonVariant.Secondary"
+            Icon="UiIcon.Crosshair"
+            OnClick="UseMyLocationAsync"
+            Disabled="@(Disabled || isLocating)">
+      @(isLocating ? LocatingText : ButtonText)
+    </Button>
+  </div>
+
+  @if (locationError is not null)
+  {
+    <p class="ui-location-picker__error" role="alert">@locationError</p>
+  }
+
+  @if (Position is not null)
+  {
+    <div class="ui-location-picker__position">
+      <Badge Variant="BadgeVariant.Info" Icon="UiIcon.Crosshair">@CoordinatesText</Badge>
+      @if (Position.Accuracy is not null)
+      {
+        <span class="ui-location-picker__hint">Precisión ~@Math.Round(Position.Accuracy.Value) m</span>
+      }
+    </div>
+
+    <div class="ui-location-picker__map">
+      <MapCanvas Height="100%"
+                 Zoom="@Zoom"
+                 SelectedPoint="Position"
+                 MarkerTitle="@MarkerTitle" />
+    </div>
+  }
+
+  @if (!string.IsNullOrWhiteSpace(Hint))
+  {
+    <p class="ui-location-picker__hint">@Hint</p>
+  }
+</div>

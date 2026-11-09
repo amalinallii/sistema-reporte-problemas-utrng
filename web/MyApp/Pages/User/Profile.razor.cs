@@ -119,6 +119,12 @@ public partial class Profile
         editandoTelefono = true;
     }
 
+    private void OnPhoneChanged(string value)
+    {
+        telefonoEditado = value ?? string.Empty;
+        errorTelefono = null;
+    }
+
     private void CancelarTelefono()
     {
         editandoTelefono = false;

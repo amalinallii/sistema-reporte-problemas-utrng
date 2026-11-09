@@ -34,6 +34,36 @@
 
                 <p class="nota-primer-acceso">Si es tu primer acceso, tu cuenta se crea automáticamente.</p>
 
+                @if (ShowDevLogin)
+                {
+                    <section class="dev-access" aria-labelledby="dev-access-title">
+                        <p class="dev-access__eyebrow">Entorno de desarrollo</p>
+                        <h2 class="dev-access__title" id="dev-access-title">Acceso rápido por rol</h2>
+                        <p class="dev-access__hint">Entra como un usuario de prueba para revisar cada tipo de cuenta.</p>
+
+                        <div class="dev-access__options">
+                            <Button Href="@DevAdminLoginUrl"
+                                    Variant="ButtonVariant.Secondary"
+                                    Icon="UiIcon.Settings"
+                                    class="dev-access__button">
+                                Administrador
+                            </Button>
+                            <Button Href="@DevMaintainerLoginUrl"
+                                    Variant="ButtonVariant.Secondary"
+                                    Icon="UiIcon.Tool"
+                                    class="dev-access__button">
+                                Mantenimiento
+                            </Button>
+                            <Button Href="@DevUserLoginUrl"
+                                    Variant="ButtonVariant.Secondary"
+                                    Icon="UiIcon.User"
+                                    class="dev-access__button">
+                                Usuario
+                            </Button>
+                        </div>
+                    </section>
+                }
+
                 @if (MensajeError is not null)
                 {
                     <div class="alerta" role="alert">

@@ -49,6 +49,18 @@ public class AuthService(UserManager<ApplicationUser> userManager, IConfiguratio
             isNewUser = true;
         }
 
+        // Asegura el rol base de usuario para todos los usuarios.
+        if (!await userManager.IsInRoleAsync(user, Roles.User))
+        {
+            await userManager.AddToRoleAsync(user, Roles.User);
+        }
+
+        // Promociona a administrador a los correos configurados en Auth:AdminEmails.
+        if (IsAdminEmail(email) && !await userManager.IsInRoleAsync(user, Roles.Admin))
+        {
+            await userManager.AddToRoleAsync(user, Roles.Admin);
+        }
+
         if (!user.Active)
         {
             return new GoogleLoginResult(null, AuthErrors.Inactive);
@@ -98,5 +110,15 @@ public class AuthService(UserManager<ApplicationUser> userManager, IConfiguratio
 
         IdentityResult result = await userManager.UpdateAsync(user);
         return result.Succeeded;
+    }
+
+    private bool IsAdminEmail(string email)
+    {
+        string[] adminEmails = config.GetSection("Auth:AdminEmails").Get<string[]>()
+            ?? (config["Auth:AdminEmails"]?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                ?? Array.Empty<string>());
+
+        return adminEmails.Any(adminEmail =>
+            string.Equals(adminEmail.Trim(), email, StringComparison.OrdinalIgnoreCase));
     }
 }

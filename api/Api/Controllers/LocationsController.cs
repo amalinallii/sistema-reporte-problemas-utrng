@@ -48,6 +48,13 @@ public class LocationsController : ControllerBase
         return Ok(location);
     }
 
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
+    {
+        await locationService.DeleteAsync(id, cancellationToken);
+        return NoContent();
+    }
+
     [HttpPost]
     public async Task<ActionResult<LocationDto>> Create(CreateLocationRequest request, CancellationToken cancellationToken)
     {

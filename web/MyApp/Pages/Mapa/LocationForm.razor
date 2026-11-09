@@ -1,0 +1,52 @@
+<Card>
+  <Header>
+    <SectionHeader Title="Nueva ubicación" Icon="UiIcon.Pin" Level="2" />
+  </Header>
+  <ChildContent>
+    @if (Point is null)
+    {
+      <p class="ui-location-form__hint">Toca el mapa para elegir el punto, o usa tu ubicación exacta.</p>
+    }
+    else
+    {
+      <p class="ui-location-form__hint">Punto seleccionado: @FormatCoordinates(Point)</p>
+    }
+
+    <div class="ui-location-form__actions">
+      <Button Variant="ButtonVariant.Secondary"
+              Icon="UiIcon.Crosshair"
+              OnClick="UseMyLocationAsync"
+              Disabled="isLocating">
+        @(isLocating ? "Ubicando…" : "Usar mi ubicación")
+      </Button>
+    </div>
+
+    <div class="ui-location-form__fields">
+      <Select Label="Tipo de área"
+              Value="@selectedAreaType.ToString()"
+              ValueChanged="OnAreaTypeChanged"
+              Options="AreaTypeOptions" />
+
+      <Input Label="Descripción"
+             Placeholder="Referencia del lugar"
+             maxlength="500"
+             ErrorText="@descriptionError"
+             OnBlur="ValidateDescriptionAsync"
+             Value="@description"
+             ValueExpression="@(() => description)"
+             ValueChanged="OnDescriptionChanged" />
+    </div>
+
+    @if (formMessage is not null)
+    {
+      <p class="ui-location-form__message">@formMessage</p>
+    }
+  </ChildContent>
+  <Footer>
+    <Button OnClick="SaveAsync"
+            Icon="UiIcon.Check"
+            Disabled="isSaving">
+      @(isSaving ? "Guardando…" : "Guardar ubicación")
+    </Button>
+  </Footer>
+</Card>

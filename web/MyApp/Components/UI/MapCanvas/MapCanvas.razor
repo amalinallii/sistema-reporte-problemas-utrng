@@ -1,0 +1,12 @@
+@namespace MyApp.Components.UI
+
+<div id="@containerId"
+     class="ui-map-canvas"
+     style="height: @Height"
+     role="application"
+     aria-label="Mapa"></div>
+
+@if (errorMessage is not null)
+{
+  <p class="ui-map-canvas__error" role="alert">@errorMessage</p>
+}

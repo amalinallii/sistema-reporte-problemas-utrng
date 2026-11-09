@@ -8,7 +8,13 @@ namespace MyApp.Contracts.Services;
 public class AuthClientService(HttpClient http) : IAuthClientService
 {
 
-    public string GoogleLoginUrl => new Uri(http.BaseAddress!, "api/auth/google/login").ToString();
+    public string GoogleLoginUrl => BuildUrl("api/auth/google/login");
+
+    public string DevAdminLoginUrl => BuildUrl("api/auth/dev-login");
+
+    public string DevMaintainerLoginUrl => BuildUrl("api/auth/dev-login-maintainer");
+
+    public string DevUserLoginUrl => BuildUrl("api/auth/dev-login-user");
 
     public async Task<CurrentUser?> GetCurrentUserAsync()
     {
@@ -39,6 +45,8 @@ public class AuthClientService(HttpClient http) : IAuthClientService
            
         }
     }
+    private string BuildUrl(string path) => new Uri(http.BaseAddress!, path).ToString();
+
     public async Task<string?> UpdatePhoneAsync(string? phoneNumber)
     {
         try

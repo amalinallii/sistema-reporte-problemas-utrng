@@ -42,4 +42,17 @@ public class LocationRepository : ILocationRepository
 
         return location.Id;
     }
+
+    public async Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        var location = await dbContext.Locations.FindAsync(new object[] { id }, cancellationToken);
+        if (location is null)
+        {
+            return false;
+        }
+
+        dbContext.Locations.Remove(location);
+        await dbContext.SaveChangesAsync(cancellationToken);
+        return true;
+    }
 }

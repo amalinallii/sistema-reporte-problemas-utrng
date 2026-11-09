@@ -1,0 +1,69 @@
+@page "/reportar"
+@implements IAsyncDisposable
+@using Microsoft.AspNetCore.Authorization
+@using MyApp.Models.Auth
+@attribute [Authorize(Roles = Roles.User)]
+
+<PageTitle>Crear Reporte</PageTitle>
+
+<div class="report-page">
+  <header class="report-page__intro">
+    <h1>Crear Reporte</h1>
+    <p>Completa la ubicación, el detalle y la evidencia fotográfica de la incidencia.</p>
+  </header>
+
+  @if (catalogError is not null)
+  {
+    <div class="report-page__alert">
+      <Toast Variant="ToastVariant.Danger"
+             Title="No se pudieron cargar los catálogos"
+             Message="@catalogError"
+             ShowClose="false" />
+    </div>
+  }
+
+  <div class="report-page__grid">
+    <ReportLocationSection LocationOptions="@state.LocationOptions"
+                           SelectedLocation="@state.LocationValue"
+                           SelectedLocationChanged="OnLocationChanged"
+                           SelectedLocationModel="@state.SelectedLocation"
+                           LocationError="@state.LocationError"
+                           Loading="@isLoading"
+                           Disabled="@isSaving"
+                           Position="@state.Position"
+                           PositionChanged="OnPositionChanged" />
+
+    <div class="report-page__side">
+      <ReportDetailSection ProblemTypeGroups="@state.ProblemTypeGroups"
+                           ProblemTypeValue="@state.ProblemTypeValue"
+                           ProblemTypeChanged="OnProblemTypeChanged"
+                           ProblemError="@state.ProblemError"
+                           Description="@state.Description"
+                           DescriptionChanged="OnDescriptionChanged"
+                           DescriptionBlur="OnDescriptionBlur"
+                           DescriptionError="@state.DescriptionError"
+                           Disabled="@isSaving" />
+
+      <ReportEvidenceSection Photos="@state.Photos"
+                             PhotosChanged="OnPhotosChanged"
+                             PhotoError="@state.PhotoError"
+                             Disabled="@isSaving" />
+    </div>
+  </div>
+
+  <ReportSubmitBar Saving="@isSaving"
+                   SavingMessage="@savingMessage"
+                   FormError="@state.FormError"
+                   OnSubmit="SubmitAsync" />
+
+  @if (toastMessage is not null)
+  {
+    <div class="report-page__toast">
+      <Toast Variant="ToastVariant.Success"
+             Icon="UiIcon.CheckCircle"
+             Title="Reporte registrado"
+             Message="@toastMessage"
+             OnClose="CloseToast" />
+    </div>
+  }
+</div>

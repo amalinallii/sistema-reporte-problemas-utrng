@@ -1,0 +1,87 @@
+.ui-textarea {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+}
+
+.ui-textarea__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+}
+
+.ui-textarea__label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+}
+
+.ui-textarea__control {
+    width: 100%;
+    min-height: 110px;
+    padding: 10px 12px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-subtle);
+    color: var(--color-text-input);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    resize: vertical;
+}
+
+.ui-textarea__control:focus-visible {
+    border-color: var(--color-secondary);
+    outline: none;
+    box-shadow: 0 0 0 3px var(--focus-ring-color);
+}
+
+.ui-textarea__control[aria-invalid="true"] {
+    border-color: var(--color-danger);
+}
+
+.ui-textarea__control[aria-invalid="true"]:focus-visible {
+    box-shadow: 0 0 0 3px var(--color-danger-soft);
+}
+
+.ui-textarea__control:disabled {
+    cursor: not-allowed;
+    color: var(--color-text-secondary);
+    background: var(--color-surface-alt);
+    border-color: var(--color-border);
+}
+
+.ui-textarea__control::placeholder {
+    color: var(--color-text-muted);
+    opacity: 1;
+}
+
+.ui-textarea__counter {
+    flex: none;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-text-muted);
+}
+
+.ui-textarea__counter--ok {
+    color: var(--color-success-text);
+}
+
+.ui-textarea__hint {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--color-text-secondary);
+}
+
+.ui-textarea__error {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--color-danger-text);
+}
